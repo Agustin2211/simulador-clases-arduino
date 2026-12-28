@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Simulador
+Comment=Simulador de circuitos: compuertas, flip-flops y Arduino
+Exec=simulador %f
+Icon=simulador
+Terminal=false
+Categories=Education;Electronics;
+MimeType=application/x-simulador-circuito;

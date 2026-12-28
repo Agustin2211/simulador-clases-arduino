@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-simulador-circuito">
+    <comment>Circuito del Simulador</comment>
+    <sub-class-of type="application/xml"/>
+    <icon name="simulador"/>
+    <glob pattern="*.sim2" weight="80"/>
+    <glob pattern="*.sim1" weight="80"/>
+  </mime-type>
+</mime-info>

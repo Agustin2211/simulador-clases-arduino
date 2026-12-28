@@ -1,0 +1,12 @@
+<parts>
+    <!-- BANK 0 -->
+    <regblock name="SFRC" start="0x0000" end="0x0004">
+        <register name="INDF"    addr="0x00" bits="" mask="00000000"/>
+        <register name="TMR0"    addr="0x01" bits=""/>
+        <register name="PCL"     addr="0x02" bits="" reset="11111111"/>
+        <register name="FSR"     addr="0x04" bits=""/>
+    </regblock>
+    
+    <sleep name="SLEEP"/>
+    
+</parts>
