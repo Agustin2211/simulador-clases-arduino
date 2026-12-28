@@ -20,3 +20,10 @@ plugins/*/build_w/
 
 # Firmware of the espressif examples (big flash images, kept only on disk; package_plugins.sh adds them to the set zip)
 plugins/espressif/resources/*/examples/**/*.bin
+pruebas/circuitos/
+build_XX/*
+!build_XX/SimulIDE_Build.pro
+plugins/*/build/
+resources/qm/
+paquete/
+__pycache__/

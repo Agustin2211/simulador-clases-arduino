@@ -3,6 +3,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <QCoreApplication>
 #include <QApplication>
 #include <QDomDocument>
 #include <QMessageBox>
@@ -89,6 +90,11 @@ void ComponentList::createList()
     }
     QDir compSetDir = MainWindow::self()->getConfigPath("data");
     if( compSetDir.exists() ) LoadCompSetAt( compSetDir );
+
+    // Component sets shipped with the program (one folder per set)
+    QDir sharedDir( QCoreApplication::applicationDirPath()+"/componentes" );
+    for( const QString& set : sharedDir.entryList( QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name ) )
+        LoadCompSetAt( QDir( sharedDir.absoluteFilePath( set ) ) );
 
     //compSetDir.setPath("./data");          // FIXME: provisional, used by QemuDevice
     //LoadCompSetAt( compSetDir );

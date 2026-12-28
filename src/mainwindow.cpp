@@ -156,7 +156,7 @@ void MainWindow::readSettings()
     if( m_settings->contains("autoBck") ) m_autoBck = m_settings->value("autoBck").toInt();
     Circuit::self()->setAutoBck( m_autoBck );
 
-    m_autoUpdt = 1;
+    m_autoUpdt = 0; // Works offline; can be enabled in settings
     if( m_settings->contains("autoUpdt") ) m_autoUpdt = m_settings->value("autoUpdt").toInt();
 
     Theme theme = Theme::Light;

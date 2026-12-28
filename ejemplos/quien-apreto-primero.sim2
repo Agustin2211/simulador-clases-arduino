@@ -1,0 +1,45 @@
+<circuit version="2.1.0-" rev="261018" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="1" >
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-1" Pos="-200,-60" Show_id="true" label="Jugador A" idLabPos="-20,-30" Voltage="5 V" Out="false" />
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-2" Pos="-200,60" Show_id="true" label="Jugador B" idLabPos="-20,-30" Voltage="5 V" Out="false" />
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-3" Pos="-200,0" Show_id="true" label="Reiniciar" idLabPos="-20,-30" Voltage="5 V" Out="false" />
+
+<item itemtype="And Gate" CircId="And Gate-4" Pos="-96,-64" />
+
+<item itemtype="And Gate" CircId="And Gate-5" Pos="-96,56" />
+
+<item itemtype="FlipFlopRS" CircId="FlipFlopRS-6" Pos="0,-56" Show_id="true" label="Memoria A" idLabPos="-20,-30" Trigger="None" invertPins=" " />
+
+<item itemtype="FlipFlopRS" CircId="FlipFlopRS-7" Pos="0,64" Show_id="true" label="Memoria B" idLabPos="-20,-30" Trigger="None" invertPins=" " />
+
+<item itemtype="Led" CircId="Led-8" Pos="80,-64" Show_id="true" label="Luz A" idLabPos="-20,-30" Color="Red" Grounded="true" Resistance="300 Ω" />
+
+<item itemtype="Led" CircId="Led-9" Pos="80,56" Show_id="true" label="Luz B" idLabPos="-20,-30" Color="Blue" Grounded="true" Resistance="300 Ω" />
+
+<item itemtype="Node" CircId="Node-10" Pos="-48,0" />
+
+<item itemtype="Connector" uid="Connector-101" startpinid="Fixed Voltage-1-outnod" endpinid="And Gate-4-in1" pointList="-184,-60,-112,-60" />
+
+<item itemtype="Connector" uid="Connector-102" startpinid="Fixed Voltage-2-outnod" endpinid="And Gate-5-in1" pointList="-184,60,-112,60" />
+
+<item itemtype="Connector" uid="Connector-103" startpinid="And Gate-4-out" endpinid="FlipFlopRS-6-in0" pointList="-80,-64,-16,-64" />
+
+<item itemtype="Connector" uid="Connector-104" startpinid="And Gate-5-out" endpinid="FlipFlopRS-7-in0" pointList="-80,56,-16,56" />
+
+<item itemtype="Connector" uid="Connector-105" startpinid="FlipFlopRS-6-out0" endpinid="Led-8-lPin" pointList="24,-64,64,-64" />
+
+<item itemtype="Connector" uid="Connector-106" startpinid="FlipFlopRS-7-out0" endpinid="Led-9-lPin" pointList="24,56,64,56" />
+
+<item itemtype="Connector" uid="Connector-107" startpinid="FlipFlopRS-7-out1" endpinid="And Gate-4-in0" pointList="24,72,40,72,40,100,-136,100,-136,-68,-112,-68" />
+
+<item itemtype="Connector" uid="Connector-108" startpinid="FlipFlopRS-6-out1" endpinid="And Gate-5-in0" pointList="24,-48,40,-48,40,20,-120,20,-120,52,-112,52" />
+
+<item itemtype="Connector" uid="Connector-109" startpinid="Fixed Voltage-3-outnod" endpinid="Node-10-0" pointList="-184,0,-48,0" />
+
+<item itemtype="Connector" uid="Connector-110" startpinid="Node-10-1" endpinid="FlipFlopRS-6-in1" pointList="-48,0,-48,-48,-16,-48" />
+
+<item itemtype="Connector" uid="Connector-111" startpinid="Node-10-2" endpinid="FlipFlopRS-7-in1" pointList="-48,0,-48,72,-16,72" />
+
+</circuit>

@@ -3,7 +3,7 @@ VERSION = "2.1.0"
 RELEASE = "RC1"
 
 TEMPLATE = app
-TARGET = simulide
+TARGET = simulador
 
 QT += svg
 QT += xml
