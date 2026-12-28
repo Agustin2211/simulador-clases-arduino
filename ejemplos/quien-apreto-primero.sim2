@@ -14,9 +14,9 @@
 
 <item itemtype="FlipFlopRS" CircId="FlipFlopRS-7" Pos="0,64" Show_id="true" label="Memoria B" idLabPos="-20,-30" Trigger="None" invertPins=" " />
 
-<item itemtype="Led" CircId="Led-8" Pos="80,-64" Show_id="true" label="Luz A" idLabPos="-20,-30" Color="Red" Grounded="true" Resistance="300 Ω" />
+<item itemtype="Led" CircId="Led-8" Pos="80,-64" Show_id="true" label="Luz A" idLabPos="-20,-30" Color="Red" Grounded="true" Resistance="100 Ω" />
 
-<item itemtype="Led" CircId="Led-9" Pos="80,56" Show_id="true" label="Luz B" idLabPos="-20,-30" Color="Blue" Grounded="true" Resistance="300 Ω" />
+<item itemtype="Led" CircId="Led-9" Pos="80,56" Show_id="true" label="Luz B" idLabPos="-20,-30" Color="Blue" Grounded="true" Resistance="100 Ω" />
 
 <item itemtype="Node" CircId="Node-10" Pos="-48,0" />
 

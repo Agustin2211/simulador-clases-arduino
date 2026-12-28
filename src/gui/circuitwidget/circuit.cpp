@@ -5,6 +5,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <QSaveFile>
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QClipboard>
@@ -558,7 +559,8 @@ QString Circuit::circuitToString()
 
 bool Circuit::saveString( QString fileName, QString doc )
 {
-    QFile file( fileName );
+    QSaveFile file( fileName ); // Writes a temporary file and replaces the old one when complete
+    file.setDirectWriteFallback( true );
     if( !file.open( QFile::WriteOnly | QFile::Text ))
     {
         QApplication::restoreOverrideCursor();
@@ -569,8 +571,15 @@ bool Circuit::saveString( QString fileName, QString doc )
     QTextStream out( &file );
     out.setCodec("UTF-8");
     out << doc;
-    file.close();
+    out.flush();
 
+    if( !file.commit() )
+    {
+        QApplication::restoreOverrideCursor();
+        QMessageBox::warning( nullptr, "Circuit::saveString",
+        tr("Cannot write file %1:\n%2.").arg(fileName).arg(file.errorString()));
+        return false;
+    }
     return true;
 }
 

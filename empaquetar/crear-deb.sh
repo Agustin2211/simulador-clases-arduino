@@ -12,7 +12,7 @@ mkdir -p "$P/usr/bin" "$P/DEBIAN"; ln -s ../lib/simulador/simulador "$P/usr/bin/
 install -Dm644 "$RAIZ/empaquetar/simulador.desktop" "$S/applications/simulador.desktop"
 install -Dm644 "$RAIZ/empaquetar/simulador.xml" "$S/mime/packages/simulador.xml"
 install -Dm644 "$RAIZ/resources/icons/simulide.png" "$S/pixmaps/simulador.png"
-mkdir -p "$S/doc/simulador/ejemplos"; cp "$RAIZ"/ejemplos/* "$S/doc/simulador/ejemplos/"
+mkdir -p "$S/doc/simulador" "$S/simulador/ejemplos"; cp "$RAIZ"/ejemplos/* "$S/simulador/ejemplos/"
 cp "$RAIZ/COPYING" "$RAIZ/copyright.txt" "$S/doc/simulador/"
 cp "$RAIZ/empaquetar/LEEME" "$S/doc/simulador/LEEME"
 find "$S" -type f -exec chmod 644 {} +; find "$P" -type d -exec chmod 755 {} +

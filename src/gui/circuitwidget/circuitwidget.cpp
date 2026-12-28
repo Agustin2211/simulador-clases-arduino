@@ -398,6 +398,8 @@ void CircuitWidget::powerCirc()
 
 void CircuitWidget::powerCircOn()
 {
+    Circuit::self()->saveBackup(); // No backups are made while the simulation is running
+
     powerCircAct->setIcon( QIcon(":/poweron.png") );
     powerCircAct->setText(tr("Stop Simulation"));
     powerCircAct->setEnabled( true );

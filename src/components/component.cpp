@@ -240,7 +240,7 @@ void Component::mousePressEvent( QGraphicsSceneMouseEvent* event )
             }   }
             setCursor( Qt::ClosedHandCursor );
         }
-        QApplication::focusWidget()->clearFocus();
+        if( QWidget* w = QApplication::focusWidget() ) w->clearFocus(); // Null if no widget has focus
         CircuitView::self()->setFocus();
     }
     else if( event->button() == Qt::MiddleButton ) event->setAccepted( false );
