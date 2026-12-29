@@ -135,6 +135,9 @@ class MAINMODULE_EXPORT Pin : public QGraphicsItem, public ePin, public Updatabl
 
         double  m_opCount;
 
+        bool isHigh();
+        bool m_shownHigh = false; // State painted last time
+
         QString m_labelText;
 
         uint32_t* m_foreColor;

@@ -7,6 +7,7 @@
 
 #include <QApplication>
 #include <QTranslator>
+#include <QLibraryInfo>
 #include <QStandardPaths>
 #include <QtGui>
 
@@ -79,6 +80,11 @@ int main( int argc, char *argv[] )
     if( translator.load( langF ) )
         app.installTranslator( &translator );
 
+    QTranslator qtTranslator;                 // Standard dialogs (open, save...)
+    if( qtTranslator.load( "qtbase_"+langF.section( "simulide_", 1 ).section( ".", 0, 0 )
+                         , QLibraryInfo::location( QLibraryInfo::TranslationsPath ) ) )
+        app.installTranslator( &qtTranslator );
+
     app.setApplicationVersion( APP_VERSION );
 
     MainWindow window;
@@ -125,7 +131,7 @@ int main( int argc, char *argv[] )
             }
             else{
                 QTimer::singleShot( 500, CircuitWidget::self()
-                                   , [arg]()->void{ EditorWindow::self()->loadFile( arg ); } );
+                                   , [arg]()->void{ MainWindow::self()->mostrarEditor( true ), EditorWindow::self()->loadFile( arg ); } );
             }
             break;
         }

@@ -28,6 +28,7 @@
 #include "utils.h"
 #include "e-diode.h"
 #include "linker.h"
+#include "paleta.h"
 
 #define tr(str) QCoreApplication::translate("CircuitView",str)
 
@@ -71,8 +72,7 @@ void CircuitView::clear()
     }
     m_circuit = new Circuit( 3200, 2400, this );
     setScene( m_circuit );
-    resetTransform();
-    m_scale = 1;
+    zoomOne();
     m_enterItem = nullptr;
     centerOn( 0, 0 );
 }
@@ -92,6 +92,7 @@ void CircuitView::setShowScroll( bool show )
 
 void CircuitView::wheelEvent( QWheelEvent* event )
 {
+    m_fitted = false;
     QPoint delta = event->angleDelta();
     qreal scaleFactor = pow( 2.0, delta.y()/700.0 );
     scale( scaleFactor, scaleFactor );
@@ -110,6 +111,18 @@ void CircuitView::dragEnterEvent( QDragEnterEvent* event )
         return;
     }
 
+    if( text.startsWith( Paleta::prefijo() ) )
+    {
+        event->accept();
+        m_enterItem = Paleta::crear( text.mid( Paleta::prefijo().size() ), mapToScene( event->pos() ).toPoint() );
+        if( m_enterItem )
+        {
+            m_circuit->clearSelection();
+            m_enterItem->setSelected( true );
+            this->setFocus();
+        }
+        return;
+    }
     QStringList data = text.split(",");
     if( data.size() != 2 ) return;
 
@@ -151,6 +164,7 @@ void CircuitView::dragLeaveEvent( QDragLeaveEvent* event )
 
 void CircuitView::mousePressEvent( QMouseEvent* event )
 {
+    m_fitted = false;
     m_waitForDragStart = false;
 
     if( event->button()   == Qt::LeftButton )
@@ -293,11 +307,7 @@ QRectF CircuitView::selectedRect()
     return rect;
 }
 
-void CircuitView::zoomToFit()
-{
-    QRectF rect = m_circuit->itemsBoundingRect();
-    fitInView( rect, Qt::KeepAspectRatio );
-}
+void CircuitView::zoomToFit() { ajustar(); }
 
 void CircuitView::zoomSelected()
 {
@@ -306,8 +316,55 @@ void CircuitView::zoomSelected()
 
 void CircuitView::zoomOne()
 {
+    m_fitted = false;
+    const double base = 2*MainWindow::self()->fontScale(); // Components are easy to see from a distance
     resetTransform();
+    scale( base, base );
     m_scale = 1;
+}
+
+void CircuitView::ajustar()
+{
+    QRectF rect = m_circuit->itemsBoundingRect();
+    if( rect.isEmpty() ) { zoomOne(); centerOn( 0, 0 ); return; }
+
+    rect.adjust(-24,-24, 24, 24 );
+    double k = qMin( viewport()->width()/rect.width(), viewport()->height()/rect.height() );
+    k = qBound( 0.4, k, 3.0*MainWindow::self()->fontScale() );
+    resetTransform();
+    scale( k, k );
+    centerOn( rect.center() );
+    m_fitted = true;
+}
+
+void CircuitView::resizeEvent( QResizeEvent* event )
+{
+    QGraphicsView::resizeEvent( event );
+    if( m_fitted ) ajustar();
+}
+
+void CircuitView::agregarAlCentro( QString key )
+{
+    if( m_circuit->is_constarted() ) return;
+
+    QPointF pos = mapToScene( viewport()->rect().center() );
+    Component* comp = Paleta::crear( key, pos.toPoint() );
+    if( !comp ) return;
+
+    auto busy = [&](){                                   // Don't cover other components
+        QRectF rect = comp->mapRectToScene( comp->boundingRect() ).adjusted(-20,-14, 20, 14 );
+        for( Component* other : *m_circuit->compList() )
+            if( other != comp && other->isVisible()
+             && other->mapRectToScene( other->boundingRect() ).intersects( rect ) ) return true;
+        return false; };
+    pos = comp->pos();
+    for( int i=1; i<100 && busy(); ++i )                 // 4 columns, then next row
+        comp->setPos( pos+QPointF( (i%4)*80, (i/4)*64 ) );
+
+    m_circuit->clearSelection();
+    comp->setSelected( true );
+    ensureVisible( comp );
+    setFocus();
 }
 
 void CircuitView::importCirc() { Circuit::self()->importCircuit(); }
@@ -369,6 +426,6 @@ void CircuitView::saveImage()
 
 void CircuitView::drawBackground( QPainter* p, const QRectF &rect )
 {
-    p->fillRect( rect, QColor( 175, 175, 180 ) );
+    p->fillRect( rect, ThemeManager::self()->tono( Tono::Panel ) );
     m_circuit->drawBackground( p, rect );
 }

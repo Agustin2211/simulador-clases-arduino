@@ -23,6 +23,8 @@ class CircuitView : public QGraphicsView
  static CircuitView* self() { return m_pSelf; }
  
         void clear();
+        void agregarAlCentro( QString key ); // Palette tile clicked
+        void ajustar();                      // Fit the circuit without huge or tiny scales
 
         bool showScroll() { return m_showScroll; }
         void setShowScroll( bool show );
@@ -43,6 +45,7 @@ class CircuitView : public QGraphicsView
         
     protected:
         void wheelEvent( QWheelEvent* event ) override;
+        void resizeEvent( QResizeEvent* event ) override;
         void dragMoveEvent( QDragMoveEvent* event ) override;
         void dragEnterEvent( QDragEnterEvent* event ) override;
         void dragLeaveEvent( QDragLeaveEvent* event ) override;
@@ -68,4 +71,5 @@ class CircuitView : public QGraphicsView
 
         QPoint m_mousePressPos;
         bool m_waitForDragStart;
+        bool m_fitted = false; // Fit again if the window changes its size
 };

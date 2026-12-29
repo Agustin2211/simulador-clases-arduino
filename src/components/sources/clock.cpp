@@ -78,15 +78,13 @@ void Clock::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
 
     Component::paint( p, o, w );
 
-    if (  m_isRunning ) p->setBrush( QColor( 250, 200, 50 ) );
-    else                p->setBrush( QColor( 230, 230, 255 ) );
+    p->setPen( QPen( m_theme->tono( Tono::Azul ), 1 ) );
+    p->setBrush( m_theme->tono( Tono::Ficha ) );
+    p->drawRoundedRect( m_area, 3, 3 );
 
-    p->drawRoundedRect( m_area,2 ,2 );
-
-    QPen pen;
-    pen.setWidth(1);
+    QPen pen( m_theme->tono( m_isRunning ? Tono::Alto : Tono::Azul ), 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
     p->setPen( pen );
-    
+
     p->drawLine(-11, 3,-11,-3 );
     p->drawLine(-11,-3,-5, -3 );
     p->drawLine( -5,-3,-5,  3 );

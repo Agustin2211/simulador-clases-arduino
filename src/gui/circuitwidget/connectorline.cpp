@@ -12,6 +12,7 @@
 #include <QSet>
 
 #include "connectorline.h"
+#include "iopin.h"
 #include "connector.h"
 #include "circuitview.h"
 #include "circuitwidget.h"
@@ -60,18 +61,10 @@ ConnectorLine::~ConnectorLine(){}
 
 QRectF ConnectorLine::boundingRect() const
 {
-    int dy = m_p2Y-m_p1Y;
     int dx = m_p2X-m_p1X;
-    int p =-1;
-    int d = 2;
-
-    if    ( dx != 0
-         && dy != 0 ) return QRect( 0   , 0   , dx  , dy );
-    else if( dx > 0 ) return QRect(-1   ,-2   , dx+d, 4 );
-    else if( dx < 0 ) return QRect( dx+p,-2   ,-dx+d, 4 );
-    else if( dy > 0 ) return QRect(-2   ,-1   , 4   , dy+d );
-    else if( dy < 0 ) return QRect(-2   , dy+p, 4   ,-dy+d );
-    else              return QRect( 0   , 0   , 0   , 0 );
+    int dy = m_p2Y-m_p1Y;
+    if( !dx && !dy ) return QRectF( 0, 0, 0, 0 );
+    return QRectF( 0, 0, dx, dy ).normalized().adjusted(-6,-6, 6, 6 ); // Room for the glow and the 0/1 mark
 }
 
 void ConnectorLine::sSetP1( QPoint point )
@@ -448,6 +441,43 @@ QPainterPath ConnectorLine::shape() const
     return path;
 }
 
+bool ConnectorLine::hasMark() // Only wires with a digital Pin, in their longest line
+{
+    if( !dynamic_cast<IoPin*>( m_pConnector->startPin() )
+     && !dynamic_cast<IoPin*>( m_pConnector->endPin() ) ) return false;
+
+    ConnectorLine* longest = nullptr;
+    int max = 13;                                    // Shorter lines have no room
+    for( ConnectorLine* line : *m_pConnector->lineList() )
+    {
+        int length = std::abs( line->dx() )+std::abs( line->dy() );
+        if( length > max ) { max = length; longest = line; }
+    }
+    return longest == this;
+}
+
+void ConnectorLine::paintMark( QPainter* p )
+{
+    ThemeManager* tm = ThemeManager::self();
+    double volt = m_pConnector->getVoltage();
+    bool   high = volt > 2.5;
+    bool   low  = volt < 1.5;
+
+    p->save();
+    p->translate( mapToScene( QPointF( (m_p2X-m_p1X)/2.0, (m_p2Y-m_p1Y)/2.0 ) ) );
+    p->setPen( QPen( tm->tono( high ? Tono::AltoFicha : Tono::Cable ), 0.8 ) );
+    p->setBrush( tm->tono( high ? Tono::AltoFicha : Tono::Panel ) );
+    p->drawRoundedRect( QRectF(-3.6,-4.4, 7.2, 8.8 ), 2, 2 );
+
+    QFont font( "Lexend" );
+    font.setPixelSize( 7 );
+    font.setBold( true );
+    p->setFont( font );
+    p->setPen( tm->tono( high ? Tono::AltoTexto : Tono::Texto ) );
+    p->drawText( QRectF(-5,-5, 10, 10 ), Qt::AlignCenter, high ? "1" : low ? "0" : "?" );
+    p->restore();
+}
+
 void ConnectorLine::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
 {
     //pen.setColor( Qt::darkGray);
@@ -456,13 +486,16 @@ void ConnectorLine::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget
     double dX = dx();
     double dY = dy();
 
+    ThemeManager* tm = ThemeManager::self();
+    bool high = false;
     QColor color;
-    if( isSelected() ) color = Qt::darkGray ;
+    if( isSelected() ) color = tm->tono( Tono::Eleccion );
     else if( m_isBus ) color = m_pConnector->color().isValid() ? m_pConnector->color() : QColor( Qt::darkGreen );
     else if( Circuit::self()->animateLogic() )
     {
-        if( m_pConnector->getVoltage() > 2.5 ) color = QColor( 200, 50, 50  );
-        else                                   color = QColor( 50,  50, 200 );
+        bool on = Simulator::self()->isRunning() || Simulator::self()->isPaused();
+        high  = on && m_pConnector->getVoltage() > 2.5;
+        color = tm->tono( high ? Tono::Alto : Tono::Cable );
     }
     else color = m_pConnector->color().isValid() ? m_pConnector->color() : QColor( *m_foreColor );
 
@@ -475,6 +508,13 @@ void ConnectorLine::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget
     if( m_isBus ) pen.setWidth( 3 );
     else if( m_animateCurrent ) pen.setWidthF( 2.8 );
 
+    if( high && !m_isBus ) // Glow
+    {
+        QColor glow = tm->tono( Tono::AltoFicha );
+        glow.setAlpha( 70 );
+        p->setPen( QPen( glow, 5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin ) );
+        p->drawLine( QPointF( 0, 0 ), QPointF( dX, dY ) );
+    }
     p->setPen( pen );
     p->drawLine( 0, 0, dX, dY );
 

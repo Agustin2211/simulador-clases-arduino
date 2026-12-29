@@ -48,6 +48,7 @@ FixedVolt::FixedVolt( QString type, QString id )
 
     m_button = new CustomButton();
     m_button->setCheckable( true );
+    m_button->setLlave( true );
 
     m_proxy = Circuit::self()->addWidget( m_button );
     m_proxy->setParentItem( this );
@@ -131,9 +132,9 @@ void FixedVolt::setSmall( bool s )
         m_area = QRect( 4, -4, 8, 8 );
         font.setPixelSize( 7 );
     }else{
-        m_button->setMaximumSize( 16, 16 );
-        m_button->setGeometry(-20,-16, 16, 16);
-        m_proxy->setPos( QPoint(-32,-8) );
+        m_button->setMaximumSize( 24, 14 );
+        m_button->setGeometry(-20,-16, 24, 14);
+        m_proxy->setPos( QPoint(-34,-7) );
         m_area = QRect(-10,-10, 20, 20 );
         font.setPixelSize( 8 );
     }
@@ -148,11 +149,26 @@ void FixedVolt::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* 
 
     Component::paint( p, o, w );
 
-    if( m_button->isChecked() ) p->setBrush( QColor( 255, 166, 0 ) );
-    else                        p->setBrush( QColor( 230, 230, 255 ) );
+    bool on = m_button->isChecked();
+    p->setPen( QPen( m_theme->tono( on ? Tono::Alto : Tono::Cable ), 1 ) );
+    p->setBrush( m_theme->tono( on ? Tono::AltoFicha : Tono::Ficha ) );
 
     if( m_small ) p->drawRoundedRect( QRectF( 4,-4,  8,  8 ), 2, 2);
-    else          p->drawRoundedRect( QRectF(-8,-8, 16, 16 ), 2, 2);
+    else{
+        p->drawRoundedRect( QRectF(-7,-7, 15, 14 ), 3, 3 );
+
+        p->save();                              // Current value, always readable
+        p->translate( 0.5, 0 );
+        p->scale( m_Hflip, m_Vflip );
+        p->rotate(-rotation() );
+        QFont font( "Lexend" );
+        font.setPixelSize( 9 );
+        font.setBold( true );
+        p->setFont( font );
+        p->setPen( m_theme->tono( on ? Tono::AltoTexto : Tono::Suave ) );
+        p->drawText( QRectF(-8,-8, 16, 16 ), Qt::AlignCenter, on ? "1" : "0" );
+        p->restore();
+    }
 
     Component::paintSelected( p );
 }

@@ -23,4 +23,7 @@ class AndGate : public Gate
 
     protected:
         void updatePath() override;
+
+    protected:
+        QString nombre() override { return salidaInvertida() ? "NAND" : "AND"; }
 };

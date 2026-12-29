@@ -17,9 +17,11 @@ class CustomButton : public QToolButton
 
         void setRound( bool r ) { m_round = r; update(); }
         bool isRound() { return m_round; }
+        void setLlave( bool l ) { m_llave = l; update(); } // Drawn as a sliding switch
 
     private:
         virtual void paintEvent( QPaintEvent* ) override;
 
         bool m_round;
+        bool m_llave = false;
 };

@@ -9,6 +9,7 @@
 #include <QDebug>
 
 #include "node.h"
+#include "simulator.h"
 #include "connector.h"
 #include "circuit.h"
 
@@ -177,6 +178,14 @@ void Node::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QWidget* 
     Component::paint( p, option, widget );
 
     QColor c = wireColor();
+    if( !c.isValid() && !m_isBus && Circuit::self()->animateLogic() )
+    {
+        bool high = false;
+        if( Simulator::self()->isRunning() || Simulator::self()->isPaused() )
+            for( Pin* pin : m_pin )
+                if( pin && pin->connector() ) { high = pin->getVoltage() > 2.5; break; }
+        c = m_theme->tono( high ? Tono::Alto : Tono::Cable );
+    }
     if( c.isValid() )
     {
         p->setPen( QPen( c, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin ) );
@@ -184,7 +193,7 @@ void Node::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QWidget* 
     }
 
     if( m_isBus ) p->drawEllipse( QPointF(0,0), 1.8, 1.8  );
-    else          p->drawEllipse( QPointF(0,0), 1.5, 1.5 );
+    else          p->drawEllipse( QPointF(0,0), 2, 2 );
 
     Component::paintSelected( p );
 }

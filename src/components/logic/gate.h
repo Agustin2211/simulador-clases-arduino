@@ -9,7 +9,7 @@
 
 #include "logiccomponent.h"
 
-class IoPin;
+#include "iopin.h"
 
 class Gate : public LogicComponent
 {
@@ -41,6 +41,11 @@ class Gate : public LogicComponent
         bool m_initState;
 
         int m_minInputs;
+
+        virtual QString nombre() { return ""; }                  // Text over the gate
+        virtual QRectF zonaNombre() { return QRectF(-10,-5, 16, 10 ); }
+        void pintarCuerpo( QPainter* p );
+        bool salidaInvertida() { return m_outPin[0]->inverted(); }
 
         QPainterPath m_path;
 };

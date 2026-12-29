@@ -26,4 +26,7 @@ class XorGate : public Gate
     protected:
         bool calcOutput( int inputs ) override;
         void updatePath() override;
+
+    protected:
+        QString nombre() override { return salidaInvertida() ? "XNOR" : "XOR"; }
 };

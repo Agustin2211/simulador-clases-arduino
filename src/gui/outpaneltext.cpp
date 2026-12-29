@@ -18,8 +18,8 @@ OutPanelText::OutPanelText( QWidget* parent )
     m_highlighter = new OutHighlighter( document() );
 
     QPalette p;
-    p.setColor( QPalette::Base, QColor( 35, 30, 60 ) );
-    p.setColor( QPalette::Text, QColor( 190, 190, 150) );
+    p.setColor( QPalette::Base, QColor( 0x10, 0x20, 0x2A ) );
+    p.setColor( QPalette::Text, QColor( 0xA3, 0xB8, 0xC0 ) );
     setPalette(p);
     
     QFont font;

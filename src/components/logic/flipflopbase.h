@@ -15,6 +15,8 @@ class FlipFlopBase : public LogicComponent
         FlipFlopBase( QString type, QString id );
         ~FlipFlopBase();
 
+        void paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w ) override;
+
         //bool srInv() { return m_srInv; }
         //void setSrInv( bool inv );
 

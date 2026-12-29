@@ -76,7 +76,7 @@ void XorGate::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w 
 
     int endY = m_area.height()/2;
 
-    p->drawPath( m_path );
+    pintarCuerpo( p );
 
     p->setBrush( Qt::NoBrush );
 
@@ -84,6 +84,8 @@ void XorGate::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w 
     curve.moveTo(-10, endY );
     curve.quadTo( QPointF(-5.5, 0 ), QPoint(-10,-endY ) );
     p->drawPath( curve );
+
+    textoDerecho( p, QRectF(-7,-5, 14, 10 ), nombre(), salidaInvertida() ? 4 : 5 );
 
     Component::paintSelected( p );
 }

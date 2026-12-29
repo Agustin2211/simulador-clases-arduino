@@ -5,6 +5,7 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <cmath>
 #include <QPainter>
 #include <QMenu>
 
@@ -92,4 +93,54 @@ void Led::drawForeground( QPainter* p )
     p->drawPolygon( points, 3 );
     p->drawLine( 8,-4, 8, 4 );
     p->drawLine(-6, 0, 10, 0 );
+}
+
+QPainterPath Led::shape() const
+{
+    QPainterPath path;
+    path.addRect( marco() );
+    return path;
+}
+
+void Led::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
+{
+    Component::paint( p, o, w );
+
+    static const QRgb colors[] = { 0xFFD23D, 0xFF5A3C, 0x35D07A, 0x3AA0FF, 0xFF9030, 0xC77DDA, 0xF4F8FF }; // As ledColor_t
+    QColor  color( colors[m_ledColor] );
+    QPointF center( 2, 0 );
+    double  level = std::sqrt( qBound( 0.0, m_intensity/255.0, 1.0 ) ); // Dim lights are still seen
+
+    if( level > 0.02 )
+    {
+        QRadialGradient halo( center, 18 );
+        QColor c = color;
+        c.setAlphaF( 0.75*level );
+        halo.setColorAt( 0.35, c );
+        c.setAlphaF( 0.25*level );
+        halo.setColorAt( 0.65, c );
+        c.setAlpha( 0 );
+        halo.setColorAt( 1, c );
+        p->setPen( Qt::NoPen );
+        p->setBrush( halo );
+        p->drawEllipse( center, 18, 18 );
+    }
+    auto mix = []( QColor a, QColor b, double k ){ return QColor( a.red()  +(b.red()  -a.red()  )*k
+                                                                , a.green()+(b.green()-a.green())*k
+                                                                , a.blue() +(b.blue() -a.blue() )*k ); };
+    QColor off = mix( m_theme->tono( Tono::Ficha ), color, 0.30 );
+    p->setPen( QPen( mix( mix( m_theme->tono( Tono::Cable ), color, 0.35 ), color, level ), 1.6 ) );
+    p->setBrush( mix( off, color.lighter( 135 ), level ) );
+    p->drawEllipse( center, 8, 8 );
+
+    if( !m_grounded )                          // Diode symbol: shows which side is positive
+    {
+        QColor ink = level > 0.4 ? QColor( 40, 25, 20, 170 ) : m_theme->tono( Tono::Texto );
+        p->setPen( QPen( ink, 0.9, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin ) );
+        p->setBrush( ink );
+        static const QPointF points[3] = { QPointF( 5, 0 ), QPointF(-1,-3 ), QPointF(-1, 3 ) };
+        p->drawPolygon( points, 3 );
+        p->drawLine( QPointF( 5,-3 ), QPointF( 5, 3 ) );
+    }
+    Component::paintSelected( p );
 }

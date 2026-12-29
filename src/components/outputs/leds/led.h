@@ -23,6 +23,12 @@ class Led : public LedBase, public Linker
 
         virtual void voltChanged() override;
 
+        QRectF marco() const override { return Component::boundingRect(); }
+        QRectF boundingRect() const override { return QRectF(-16,-18, 36, 36 ); } // Includes the halo
+        QPainterPath shape() const override;
+
+        void paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w ) override;
+
         void slotLinkComp() { Linker::startLinking(); }
 
     protected:

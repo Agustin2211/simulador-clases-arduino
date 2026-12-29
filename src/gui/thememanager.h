@@ -18,6 +18,10 @@ class QWidget;
 
 enum class Theme { Light, Dark };
 
+// Named colors of the classroom look, each with a light and a dark value
+enum class Tono { Fondo, Punto, Panel, Ficha, Borde, Texto, Suave, Cable, Alto, AltoFicha, AltoTexto, Eleccion,
+                  CompuertaFondo, CompuertaBorde, FlipFondo, FlipBorde, Accion, AccionTexto, Coral, Azul, Violeta };
+
 class MAINMODULE_EXPORT ThemeManager
 {
     public:
@@ -31,6 +35,11 @@ class MAINMODULE_EXPORT ThemeManager
         bool isDark() { return m_isDark; }
 
         uint32_t* getColorPtr( uint index );
+
+        QColor tono( Tono t );
+
+        bool numeros() { return m_numeros; }  // Show 0/1 on wires
+        void setNumeros( bool n );
 
         // Pick a color for the current theme
         QColor color( QColor light, QColor dark ) { return m_isDark ? dark : light; }
@@ -51,6 +60,10 @@ class MAINMODULE_EXPORT ThemeManager
 
         Theme m_currentTheme = Theme::Light;
         bool  m_isDark = false;
+        QString hojaEstilo();
+
+        bool  m_applied = false;
+        bool  m_numeros = true;
 
         std::vector<uint32_t> m_darkColors;
         std::vector<uint32_t> m_lightColors;

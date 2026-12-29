@@ -389,7 +389,14 @@ void Pin::updateStep()
 {
     if( m_unused ) return;
     //if( my_connector ) my_connector->updateLines();
+    if( !m_warning && isHigh() == m_shownHigh ) return; // Nothing new to show
     update();
+}
+
+bool Pin::isHigh()
+{
+    if( m_pinState == undef_state ) return my_connector && getVoltage() > 2.5; // Not a digital Pin
+    return m_pinState == out_high || m_pinState == input_high || m_pinState == open_high;
 }
 
 void Pin::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
@@ -401,6 +408,11 @@ void Pin::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
     painter->setBrush( Qt::red );
     painter->drawRect( boundingRect() );*/
 
+    if( m_component->usaTema() )     // Labels over themed bodies
+    {
+        QColor ink = ThemeManager::self()->tono( Tono::Texto );
+        if( m_label.brush().color() != ink ) m_label.setBrush( ink );
+    }
     if( m_warning )
     {
         static double opaci = 0.3;
@@ -425,12 +437,19 @@ void Pin::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
         p->setPen( pen );
         p->drawLine( QPointF( x, y ), QPointF( x+width, y ) );
     }
-    QPen pen( QColor( *m_foreColor ), 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
+    QPen pen( ThemeManager::self()->tono( Tono::Cable ), 2.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
     //QPen pen( m_color[0], 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
 
     if     ( m_unused  ) pen.setColor( QColor( 75, 120, 170 ));
     else if( m_isBus   ) pen.setColor( Qt::darkGreen );
-    else if( m_animate ) pen.setColor( m_color[m_pinState] );
+    else if( m_animate || ( my_connector && Circuit::self()->animateLogic() ) )
+    {
+        bool on = Simulator::self()->isRunning() || Simulator::self()->isPaused();
+        if( on ){
+            m_shownHigh = isHigh();
+            pen.setColor( ThemeManager::self()->tono( m_shownHigh ? Tono::Alto : Tono::Cable ) );
+        }
+    }
 
     p->setPen(pen);
     if( m_length > 1 ) p->drawLine( QPointF(0, 0), QPointF( m_length-0.7, 0) );
@@ -438,7 +457,7 @@ void Pin::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
 
     if( m_inverted )
     {
-        p->setBrush( Qt::white );
+        p->setBrush( ThemeManager::self()->tono( Tono::Fondo ) );
         QPen pen = p->pen();
         pen.setWidthF( 1.8 );
         p->setPen(pen);
@@ -446,18 +465,4 @@ void Pin::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
         QRectF rect( start,-2.2, 4.4, 4.4 );
         p->drawEllipse(rect);
     }
-    if( !m_unused && m_animate )
-    {
-        pen.setWidthF( 1.5 );
-        p->setPen(pen);
-        if( m_pinState >= input_low ) // Draw Input arrow
-        {
-            p->drawLine( 2, 0, 0, 2);
-            p->drawLine( 0,-2, 2, 0);
-        }else{
-            if( m_pinState >= out_low ) // Draw lower half Output arrow
-                p->drawLine( 0, 0, 2, 2);
-            if( m_pinState >= driven_low )
-                p->drawLine( 2,-2, 0, 0);  // Draw upper half Output arrow
-        }
-}   }
+}

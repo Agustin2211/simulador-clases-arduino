@@ -30,6 +30,9 @@
 #include "installer.h"
 #include "thememanager.h"
 #include "utils.h"
+#include "paleta.h"
+#include <QPushButton>
+#include <QTabBar>
 
 MainWindow* MainWindow::m_pSelf = nullptr;
 
@@ -43,7 +46,7 @@ MainWindow::MainWindow()
     m_autoBck = 15;
     m_state = "■";
     m_revision = QString( REVNO ).remove("R").toInt();
-    m_version = "SimulIDE_"+QString( APP_VERSION )+"-"+QString( REVNO );
+    m_version = "Simulador";
 
     this->setWindowTitle( m_version );
 
@@ -60,6 +63,8 @@ MainWindow::MainWindow()
         m_userDir = QDir::homePath();
 
     // Fonts --------------------------------------
+    QFontDatabase::addApplicationFont(":/Lexend-Regular.ttf" );
+    QFontDatabase::addApplicationFont(":/Lexend-Bold.ttf" );
     QFontDatabase::addApplicationFont(":/Ubuntu-R.ttf" );
     QFontDatabase::addApplicationFont(":/Ubuntu-B.ttf" );
     QFontDatabase::addApplicationFont(":/UbuntuMono-B.ttf" );
@@ -78,7 +83,13 @@ MainWindow::MainWindow()
     }
     setFontScale( scale );
 
-    QString fontName = "Ubuntu";
+    if( m_settings->value("aspecto").toInt() < 2 ) // First run with the classroom look: drop values of the old one
+    {
+        for( QString key : { "fontName", "theme", "geometry", "windowState", "Centralsplitter/geometry"
+                           , "Circsplitter/geometry", "Circuit/gridType" } ) m_settings->remove( key );
+        m_settings->setValue( "aspecto", 2 );
+    }
+    QString fontName = "Lexend";
     if( m_settings->contains("fontName") ) fontName = m_settings->value("fontName").toString();
     setDefaultFontName( fontName );
 
@@ -90,6 +101,7 @@ MainWindow::MainWindow()
 
     QApplication::setStyle( QStyleFactory::create("Fusion") ); //applyStyle();
     m_themeManager = new ThemeManager();
+    m_themeManager->setNumeros( m_settings->value( "numeros", true ).toBool() );
 
     createWidgets();
     m_circuitW->newCircuit();
@@ -104,7 +116,7 @@ MainWindow::MainWindow()
     if( QFile::exists( backPath ) )
     {
         QMessageBox msgBox;
-        msgBox.setText( tr("Looks like SimulIDE crashed...")+"\n\n"
+        msgBox.setText( tr("Looks like SimulIDE crashed...").replace( "SimulIDE", "el Simulador" )+"\n\n"
                        +tr("There is an auto-saved copy of the Circuit\n")
                        +tr("You must save it with any other name if you want to keep it")+"\n\n"
                        +tr("This file will be auto-deleted!!")+"\n");
@@ -159,7 +171,7 @@ void MainWindow::readSettings()
     m_autoUpdt = 0; // Works offline; can be enabled in settings
     if( m_settings->contains("autoUpdt") ) m_autoUpdt = m_settings->value("autoUpdt").toInt();
 
-    Theme theme = Theme::Light;
+    Theme theme = Theme::Dark;
     if ( m_settings->contains("theme") ) theme = (Theme)m_settings->value("theme").toInt();
     ThemeManager::self()->setTheme( theme );
 }
@@ -261,6 +273,8 @@ void MainWindow::createWidgets()
     m_mainSplitter->setOrientation( Qt::Horizontal );
 
     m_sidepanel = new QTabWidget( this );
+    m_sidepanel->setObjectName( "m_sidepanel" );
+    m_sidepanel->setDocumentMode( true );
     m_sidepanel->setTabPosition( QTabWidget::North );
     m_sidepanel->setIconSize( QSize( 20*m_fontScale, 20*m_fontScale ) );
     //QString fontSize = QString::number( int(11*m_fontScale) );
@@ -298,7 +312,28 @@ void MainWindow::createWidgets()
     m_circuitW  = new CircuitWidget( this );
 
     m_components = new ComponentList( m_sidepanel );
-    listLayout->addWidget( m_components );
+    m_components->setFrameShape( QFrame::NoFrame );
+    listLayout->addWidget( m_components, 1 );
+
+    Paleta* palette = new Paleta( this );
+    listLayout->addWidget( palette, 1 );
+
+    QPushButton* more = new QPushButton( this );             // Switch between palette and complete list
+    more->setCheckable( true );
+    more->setMinimumHeight( 30*m_fontScale );
+    auto showList = [=]( bool all ){
+        palette->setVisible( !all );
+        m_components->setVisible( all );
+        m_searchComponent->setVisible( all );
+        more->setText( all ? "Volver a lo básico" : "Más componentes" );
+        if( all ) m_searchComponent->setFocus();
+    };
+    connect( more, &QPushButton::toggled, this, showList );
+    showList( false );
+    QHBoxLayout* moreLayout = new QHBoxLayout();
+    moreLayout->setContentsMargins( 10, 0, 10, 8 );
+    moreLayout->addWidget( more );
+    listLayout->addLayout( moreLayout );
 
     m_sidepanel->addTab( m_listWidget, QIcon(":/ic2.png")    , "" );
     m_sidepanel->addTab( m_installer , QIcon(":/complib.svg"), "" );
@@ -313,11 +348,31 @@ void MainWindow::createWidgets()
     m_editor = new EditorWindow( this );
     m_mainSplitter->addWidget( m_editor );
 
-    baseWidgetLayout->addWidget( m_mainSplitter, 0, 0 );
+    m_editor->hide();                                        // Opened from the menu
+    m_sidepanel->tabBar()->hide();
 
-    m_mainSplitter->setSizes( {150, 350, 500} );
+    baseWidgetLayout->addWidget( m_circuitW->toolBar(), 0, 0 );
+    baseWidgetLayout->addWidget( m_mainSplitter, 1, 0 );
+    baseWidgetLayout->setRowStretch( 1, 1 );
+
+    m_mainSplitter->setHandleWidth( 4 );
+    m_mainSplitter->setStretchFactor( 0, 0 );
+    m_mainSplitter->setStretchFactor( 1, 1 );
+    m_mainSplitter->setSizes( { int( 215*m_fontScale ), 700, 450 } );
 
     this->showMaximized();
+}
+
+void MainWindow::mostrarEditor( bool on )
+{
+    m_editor->setVisible( on );
+    if( m_circuitW->editorAct() ) m_circuitW->editorAct()->setChecked( on );
+}
+
+void MainWindow::mostrarPestanias( bool on )
+{
+    m_sidepanel->tabBar()->setVisible( on );
+    if( !on ) m_sidepanel->setCurrentIndex( 0 );
 }
 
 void MainWindow::updateIcons()

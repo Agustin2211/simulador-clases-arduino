@@ -2,4 +2,5 @@ Simulador de circuitos para clases.
 Es una versión modificada de SimulIDE (https://github.com/Arcachofo/SimulIDE-dev, revisión 238c167),
 de Santiago González y colaboradores. Licencia AGPL-3.0: ver COPYING.
 Si compartís este programa, compartí también su código fuente.
+La tipografía es Lexend, con licencia SIL Open Font License 1.1: ver Lexend-OFL.txt.
 Los ejemplos están en /usr/share/simulador/ejemplos y son de solo lectura: guardalos con otro nombre en tu carpeta personal.

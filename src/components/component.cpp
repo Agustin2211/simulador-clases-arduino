@@ -707,11 +707,11 @@ void Component::paintSelected( QPainter* p )
         double speed=0, opaci=1;
         if( m_crashed ){
             speed = 0.1; opaci = 0;
-            p->fillRect( boundingRect(), QColor(255, 100, 0, 150) );
+            p->fillRect( marco(), QColor(255, 100, 0, 150) );
         }
         else if( m_warning ){
             speed = 0.05; opaci = 0.4;
-            p->fillRect( boundingRect(), QColor(200, 200, 0, 150) );
+            p->fillRect( marco(), QColor(200, 200, 0, 150) );
         }
         m_opCount += speed;
         if( m_opCount > 0.6 ) m_opCount = 0.0;
@@ -719,8 +719,10 @@ void Component::paintSelected( QPainter* p )
     }
     if( isSelected() )
     {
-        p->setOpacity( 0.5 );
-        p->fillRect( boundingRect(), Qt::darkGray  );
+        p->setOpacity( 1 );
+        p->setBrush( Qt::NoBrush );
+        p->setPen( QPen( m_theme->tono( Tono::Eleccion ), 1, Qt::DashLine, Qt::RoundCap ) );
+        p->drawRoundedRect( marco().adjusted( .5, .5,-.5,-.5 ), 3, 3 );
     }
     else if( /*Linker::m_selecComp &&*/ m_linkNumber >= 0 ){ // This Component is linked
         p->setOpacity( 0.3 );
@@ -735,15 +737,8 @@ void Component::paintSelected( QPainter* p )
             p->fillRect( boundingRect(), Qt::yellow  );
         }
     }
-    bool dark = ThemeManager::self()->isDark();
-    if( m_showVal ){
-        QColor color = dark ? QColor( 255, 120, 120 ) : QColor( Qt::darkRed );
-        m_valLabel->setDefaultTextColor( color );
-    }
-    if( m_showId ){
-        QColor color = dark ? QColor( 130, 130, 255 ) : QColor( Qt::darkBlue );
-        m_idLabel->setDefaultTextColor( color );
-    }
+    if( m_showVal ) m_valLabel->setDefaultTextColor( m_theme->tono( Tono::Suave ) );
+    if( m_showId )  m_idLabel->setDefaultTextColor( m_theme->tono( Tono::Suave ) );
 }
 
 void Component::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
@@ -752,7 +747,21 @@ void Component::paint( QPainter* p, const QStyleOptionGraphicsItem*, QWidget* )
     //QPen pen( Qt::black, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
 
     //p->drawPath( shape() );
-    p->setBrush( m_color );
-    //p->setBrush( QColor( *m_backColor ) );
+    p->setBrush( usaTema() ? QColor( *m_backColor ) : m_color );
     p->setPen( pen );
+}
+
+void Component::textoDerecho( QPainter* p, QRectF rect, QString text, int size )
+{
+    p->save();
+    p->translate( rect.center() );
+    p->scale( m_Hflip, m_Vflip );       // Undo flip and rotation: text is always readable
+    p->rotate(-rotation() );
+    QFont font( "Lexend" );
+    font.setPixelSize( size );
+    font.setBold( true );
+    p->setFont( font );
+    p->setPen( m_theme->tono( Tono::Texto ) );
+    p->drawText( QRectF(-20,-10, 40, 20 ), Qt::AlignCenter, text );
+    p->restore();
 }

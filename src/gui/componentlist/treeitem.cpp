@@ -110,9 +110,10 @@ void TreeItem::setTheme( bool dark )
 
 void TreeItem::updateColors( bool dark )
 {
-    setForeground( 0, dark ? QColor(m_foreColor).lighter(170) : QColor(m_foreColor) );
-    if( m_itemType != component )
-        setBackground( 0, dark ? QColor(m_backColor).darker(500)  : QColor(m_backColor) );
+    ThemeManager* tm = ThemeManager::self();
+    Q_UNUSED( dark )
+    setForeground( 0, tm->tono( m_itemType == component ? Tono::Texto : Tono::Suave ) );
+    if( m_itemType != component ) setBackground( 0, tm->tono( Tono::Ficha ) );
 }
 
 QString TreeItem::toString( QString indent )

@@ -51,6 +51,12 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
         void updtAppDialog();
 
         void updateIcons();
+        void updateStyle();
+        void updateButtons();
+        void showSpeed( double percent );
+
+        QToolBar* toolBar() { return &m_circToolBar; }
+        QAction* editorAct() { return m_editorAct; }
 
         void simDebugMessage( QString msg ) { m_outPane.appendLine( msg.remove("\"") ); }
 
@@ -93,7 +99,7 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
         CircuitView  m_circView;
         OutPanelText m_outPane;
         
-        QToolBar m_circToolBar;
+        QToolBar& m_circToolBar; // Owned by the main window, where it is shown
 
         QLabel* m_msgLabel;
         CurrentWidget* m_currentWidget;
@@ -117,8 +123,14 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
         QAction* aboutAct;
         QAction* aboutQtAct;
 
-        QToolButton* m_fileButton;
-        QToolButton* m_infoButton;
+        QToolButton* m_simButton = nullptr;
+        QToolButton* m_pauseButton = nullptr;
+        QToolButton* m_themeButton = nullptr;
+        QAction* m_editorAct = nullptr;
+
+        QString m_msg;
+        QString m_speed;
+        int m_msgType = 1;
         
         QMenu m_fileMenu;
         QMenu m_infoMenu;

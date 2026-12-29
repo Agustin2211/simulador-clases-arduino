@@ -361,7 +361,10 @@ void eNode::updateConnectors()
         Pin* pin = epin->getPin();
         if( pin && pin->isVisible() ){
             Connector* conn = pin->connector();
-            if( conn ) conn->updateLines();
+            if( conn ){
+                conn->updateLines();
+                pin->update();
+            }
         }
     }
 }

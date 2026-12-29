@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QToolTip>
 
+#include <QApplication>
 #include "thememanager.h"
 #include "mainwindow.h"
 #include "componentlist.h"
@@ -18,6 +19,90 @@
 
 ThemeManager* ThemeManager::m_pSelf = nullptr;
 
+static QColor tonoDe( Tono t, bool dark )
+{
+    static const QRgb colors[][2] = { // Light, dark
+        { 0xF3F6F4, 0x10202A }, // Fondo
+        { 0xCCD7D3, 0x25404E }, // Punto
+        { 0xFFFFFF, 0x172B37 }, // Panel
+        { 0xE6EDEA, 0x203947 }, // Ficha
+        { 0xD5DEDB, 0x29424F }, // Borde
+        { 0x16252E, 0xEEF6F4 }, // Texto
+        { 0x52666F, 0xA3B8C0 }, // Suave
+        { 0x93A6AE, 0x5F7E8E }, // Cable
+        { 0xE08A00, 0xFFC53D }, // Alto
+        { 0xFFC53D, 0xFFC53D }, // AltoFicha
+        { 0x3A2500, 0x3A2500 }, // AltoTexto
+        { 0x3AA0FF, 0x3AA0FF }, // Eleccion
+        { 0xFFE7C2, 0x4A3516 }, // CompuertaFondo
+        { 0xC46F00, 0xFFAB3D }, // CompuertaBorde
+        { 0xD3F1E8, 0x13483F }, // FlipFondo
+        { 0x0B8A6B, 0x35D0A5 }, // FlipBorde
+        { 0x21B88F, 0x21B88F }, // Accion
+        { 0x04231B, 0x04231B }, // AccionTexto
+        { 0xFF6B4A, 0xFF6B4A }, // Coral
+        { 0x3AA0FF, 0x3AA0FF }, // Azul
+        { 0xC77DDA, 0xC77DDA }, // Violeta
+    };
+    return QColor( colors[(int)t][dark ? 1 : 0] );
+}
+
+static QPalette paleta( bool dark )
+{
+    QPalette p( tonoDe( Tono::Ficha, dark ), tonoDe( Tono::Panel, dark ) );
+    QColor text = tonoDe( Tono::Texto, dark );
+    QColor off  = tonoDe( Tono::Cable, dark );
+    for( QPalette::ColorRole r : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText } )
+    {
+        p.setColor( r, text );
+        p.setColor( QPalette::Disabled, r, off );
+    }
+    p.setColor( QPalette::Base           , dark ? tonoDe( Tono::Fondo, dark ) : QColor( Qt::white ) );
+    p.setColor( QPalette::AlternateBase  , tonoDe( Tono::Ficha, dark ) );
+    p.setColor( QPalette::Highlight      , tonoDe( Tono::Accion, dark ) );
+    p.setColor( QPalette::HighlightedText, tonoDe( Tono::AccionTexto, dark ) );
+    p.setColor( QPalette::ToolTipBase    , tonoDe( Tono::Ficha, dark ) );
+    p.setColor( QPalette::ToolTipText    , text );
+    p.setColor( QPalette::PlaceholderText, tonoDe( Tono::Suave, dark ) );
+    p.setColor( QPalette::Link           , tonoDe( Tono::Azul, dark ) );
+    return p;
+}
+
+static QString hojaDe( bool dark )
+{
+    auto c = [dark]( Tono t ){ return tonoDe( t, dark ).name(); };
+    return
+    "QScrollBar:vertical{ background:transparent; width:10px; margin:0; }"
+    "QScrollBar:horizontal{ background:transparent; height:10px; margin:0; }"
+    "QScrollBar::handle{ background:"+c( Tono::Cable )+"; border-radius:3px; margin:2px; }"
+    "QScrollBar::handle:vertical{ min-height:30px; } QScrollBar::handle:horizontal{ min-width:30px; }"
+    "QScrollBar::handle:hover{ background:"+c( Tono::Suave )+"; }"
+    "QScrollBar::add-line, QScrollBar::sub-line{ width:0; height:0; }"
+    "QScrollBar::add-page, QScrollBar::sub-page{ background:transparent; }"
+    "QPushButton{ background:"+c( Tono::Ficha )+"; color:"+c( Tono::Texto )+"; border:1px solid "+c( Tono::Borde )
+        +"; border-radius:6px; padding:4px 12px; }"
+    "QPushButton:hover, QPushButton:focus{ border-color:"+c( Tono::Azul )+"; }"
+    "QPushButton:pressed{ background:"+c( Tono::Borde )+"; }"
+    "QPushButton:disabled{ color:"+c( Tono::Cable )+"; }"
+    "QMenu{ background:"+c( Tono::Panel )+"; color:"+c( Tono::Texto )+"; border:1px solid "+c( Tono::Borde )+"; padding:4px; }"
+    "QMenu::item{ padding:6px 24px 6px 28px; border-radius:4px; }"
+    "QMenu::item:selected{ background:"+c( Tono::Accion )+"; color:"+c( Tono::AccionTexto )+"; }"
+    "QMenu::item:disabled{ color:"+c( Tono::Cable )+"; background:transparent; }"
+    "QMenu::separator{ height:1px; background:"+c( Tono::Borde )+"; margin:4px 8px; }"
+    "QTabWidget#m_sidepanel::pane{ border:0; }"
+    "QSplitter::handle{ background:"+c( Tono::Panel )+"; }";
+}
+
+QString ThemeManager::hojaEstilo() { return hojaDe( m_isDark ); }
+
+QColor ThemeManager::tono( Tono t ) { return tonoDe( t, m_isDark ); }
+
+void ThemeManager::setNumeros( bool n )
+{
+    m_numeros = n;
+    if( Circuit::self() ) Circuit::self()->update();
+}
+
 ThemeManager::ThemeManager()
 {
     m_pSelf = this;
@@ -26,57 +111,23 @@ ThemeManager::ThemeManager()
     m_lightColors.resize( 4 );
     m_colors.resize( 4 );
 
-    m_darkColors[0] = 0xFF1E1E28;  // Circuit back, Comp back
-    m_darkColors[1] = 0xFF30303A;  // Circuit fore
-    m_darkColors[2] = 0xFF000000;  // Comp back
-    m_darkColors[3] = 0xFFD0D0C5;  // Comp fore, Pin, Conn
+    m_darkColors[0] = 0xFF10202A;  // Circuit back, Comp back
+    m_darkColors[1] = 0xFF25404E;  // Circuit fore
+    m_darkColors[2] = 0xFF203947;  // Comp back
+    m_darkColors[3] = 0xFFC3D3D9;  // Comp fore, Pin, Conn
 
-    m_lightColors[0] = 0xFFF0F0D2;
-    m_lightColors[1] = 0xFFD2D2D2;
+    m_lightColors[0] = 0xFFF3F6F4;
+    m_lightColors[1] = 0xFFCCD7D3;
     m_lightColors[2] = 0xFFFFFFFF;
-    m_lightColors[3] = 0xFF000000;
+    m_lightColors[3] = 0xFF33464F;
 
     for( uint i=0; i<m_colors.size(); ++i )
         m_colors[i] = m_lightColors[i];
 
 
-    QPalette palette( QColor( 0xff2d2d2d ) );
-    //qDebug() << palette.window().color().name();
-
-    //palette.setColor( QPalette::Light          , QColor( 0xff404040 ) );
-    //palette.setColor( QPalette::Midlight       , QColor( 0xff3c3c3c ) );
-    //palette.setColor( QPalette::Mid            , QColor( 0xff1b1b1b ) );
-    //palette.setColor( QPalette::Dark           , QColor( 0xff121212 ) );
-
-    palette.setColor( QPalette::Active  , QPalette::WindowText  , QColor( 0xfff0f0f0 ) );
-    palette.setColor( QPalette::Inactive, QPalette::WindowText  , QColor( 0xffd0d0d0 ) );
-    palette.setColor( QPalette::Disabled, QPalette::WindowText  , QColor( 0xff707070 ) );
-    palette.setColor( QPalette::Active  , QPalette::Text        , QColor( 0xfff0f0e0 ) );
-    palette.setColor( QPalette::Inactive, QPalette::Text        , QColor( 0xffd0d0c0 ) );
-    palette.setColor( QPalette::Disabled, QPalette::Text        , QColor( 0xff606060 ) );
-    //palette.setColor( QPalette::Active, QPalette::BrightText  , QColor( 0xffff0000 ) );
-    palette.setColor( QPalette::Active  , QPalette::ButtonText  , QColor( 0xfff0f0e0 ) );
-    palette.setColor( QPalette::Inactive, QPalette::ButtonText  , QColor( 0xffe0e0d0 ) );
-    palette.setColor( QPalette::Disabled, QPalette::ButtonText  , QColor( 0xff808080 ) );
-
-
-    palette.setColor( QPalette::Inactive, QPalette::Base        , QColor( 0xff25252E ) );
-    palette.setColor( QPalette::Active  , QPalette::Base        , QColor( 0xff1E1E28 ) );
-    palette.setColor( QPalette::Active  , QPalette::Window      , QColor( 0xff282828 ) );
-    palette.setColor( QPalette::Active  , QPalette::Button      , QColor( 0xff323232 ) );
-
-    //palette.setColor( QPalette::Shadow         , QColor( 0xff000000 ) );
-    //palette.setColor( QPalette::AlternateBase  , QColor( 0xff141414 ) );
-    palette.setColor( QPalette::ToolTipBase    , QColor( 0xff3c3c46 ) );
-    palette.setColor( QPalette::ToolTipText    , QColor( 0xffe8e8e0 ) );
-    palette.setColor( QPalette::PlaceholderText, QColor( 0xff808080 ) );
-    palette.setColor( QPalette::Link           , QColor( 0xff64aaff ) );
-    palette.setColor( QPalette::LinkVisited    , QColor( 0xffb48cff ) );
-
-    //palette.setColor( QPalette::Active, QPalette::Highlight, QColor( 0xff2828ff ) );
-    //palette.setColor( QPalette::Disabled, QPalette::Window, QColor( 0xff282828 ) ); // Disabled icons
-
-    m_darkPalette = palette;
+    m_darkPalette  = paleta( true );
+    m_lightPalette = paleta( false );
+    const QPalette& palette = m_darkPalette;
 
     m_lightToolTip = QToolTip::palette();    // Tooltips have their own palette
     m_darkToolTip  = m_lightToolTip;
@@ -87,20 +138,22 @@ ThemeManager::~ThemeManager(){}
 
 void ThemeManager::setTheme( Theme theme )
 {
-    if( m_currentTheme == theme ) return;;
+    if( m_applied && m_currentTheme == theme ) return;
+    m_applied = true;
     m_currentTheme = theme;
     m_isDark = m_currentTheme == Theme::Dark;
 
     QApplication::setPalette( m_isDark ? m_darkPalette : m_lightPalette );
     QToolTip::setPalette( m_isDark ? m_darkToolTip : m_lightToolTip );
+    qApp->setStyleSheet( hojaEstilo() );
 
     ComponentList::self()->setTheme( m_isDark );
+    for( uint i=0; i<m_colors.size(); ++i )
+        m_colors[i] = m_isDark? m_darkColors[i] : m_lightColors[i];
+
     CircuitWidget::self()->updateIcons();
     EditorWindow::self()->updateIcons();
     MainWindow::self()->updateIcons();
-
-    for( uint i=0; i<m_colors.size(); ++i )
-        m_colors[i] = m_isDark? m_darkColors[i] : m_lightColors[i];
 
     for( auto it = m_themeCallbacks.begin(); it != m_themeCallbacks.end(); )
     {

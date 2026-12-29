@@ -156,6 +156,7 @@ class Circuit : public QGraphicsScene
         int circuitRev() { return m_circRev; }
 
         void drawBackground( QPainter* painter, const QRectF &rect );
+        void drawForeground( QPainter* painter, const QRectF &rect );
         void drawGrid( QPainter* painter, const QRectF &rect );
 
     signals:

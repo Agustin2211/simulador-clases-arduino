@@ -27,6 +27,8 @@ class MAINMODULE_EXPORT Component : public CompBase, public QGraphicsItem, publi
     Q_INTERFACES( QGraphicsItem )
 
     public:
+        bool usaTema() { return m_color == QColor( Qt::white ); } // Body follows the theme colors
+        virtual QRectF marco() const { return boundingRect(); }    // Selection and warning frame
         QRectF boundingRect() const override { return QRectF( m_area.x()-2, m_area.y()-2, m_area.width()+4, m_area.height()+4 ); }
 
         Component( QString type, QString id );
@@ -190,6 +192,7 @@ class MAINMODULE_EXPORT Component : public CompBase, public QGraphicsItem, publi
         void slotCut();
 
         void paintSelected( QPainter* );
+        void textoDerecho( QPainter* p, QRectF rect, QString text, int size );
 
         virtual void findHelp(){;}
 

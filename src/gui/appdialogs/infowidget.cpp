@@ -6,6 +6,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include "infowidget.h"
+#include "circuitwidget.h"
 #include "mainwindow.h"
 #include "mcu.h"
 #include "thememanager.h"
@@ -98,6 +99,7 @@ void InfoWidget::setRate( double rate, double simLoad, double guiLoad, int fps )
     }else{
         //if( (load > 150) || (load < 0) ) load = 0;
         double speed = rate/100;
+        if( CircuitWidget::self() ) CircuitWidget::self()->showSpeed( speed );
         QString Srate = QString::number( speed,'f', 2 );
         while( Srate.size() < 6 ) Srate = "0"+Srate;
 

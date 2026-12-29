@@ -4,16 +4,16 @@ Simulador de circuitos en español para enseñar compuertas lógicas, flip-flops
 
 Es una versión modificada de [SimulIDE](https://github.com/Arcachofo/SimulIDE-dev), de Santiago González y colaboradores.
 
-![Maqueta del diseño buscado](docs/maqueta/simulador-v2-oscuro.png)
+![El simulador con el tema oscuro](docs/capturas/etapa-2-oscuro.png)
 
-*La imagen es una maqueta del diseño buscado. Por ahora el programa conserva la interfaz original de SimulIDE.*
+![El simulador con el tema claro](docs/capturas/etapa-2-claro.png)
 
 ## Estado
 
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 1 | Instalador, pruebas automáticas y guardado seguro | Hecha; falta probarla en la netbook |
-| 2 | Interfaz nueva | Pendiente |
+| 2 | Interfaz nueva | Hecha; falta probarla en la netbook |
 | 3 | Tabla de verdad, diagrama de tiempos y paso a paso | Pendiente |
 | 4 | Placas Arduino Uno, Nano y Mega | Pendiente (el chip del Uno ya funciona) |
 | 5 | Sensores y proyectos | Pendiente |
@@ -55,4 +55,4 @@ pruebas/correr.sh /usr/bin/simulador
 
 ## Licencia
 
-AGPL-3.0, la misma de SimulIDE: ver [COPYING](COPYING) y [copyright.txt](copyright.txt). Si compartís el programa, compartí también su código fuente.
+AGPL-3.0, la misma de SimulIDE: ver [COPYING](COPYING) y [copyright.txt](copyright.txt). Si compartís el programa, compartí también su código fuente. La tipografía Lexend tiene licencia SIL Open Font License 1.1: ver [resources/fonts/Lexend-OFL.txt](resources/fonts/Lexend-OFL.txt).

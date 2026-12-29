@@ -7,6 +7,7 @@
 
 #include "custombutton.h"
 #include "mainwindow.h"
+#include "thememanager.h"
 
 #include <QPainter>
 #include <QColor>
@@ -58,30 +59,39 @@ void CustomButton::paintEvent( QPaintEvent* )
         return;
     }
 
-    int h = height()-2;
-    int w = width();
+    ThemeManager* tm = ThemeManager::self();
+    bool down = isDown() || isChecked();
+    QRectF rect( 0.6, 0.6, width()-1.2, height()-1.2 );
+    painter.setPen( Qt::NoPen );
 
-    pen.setColor( QColor( 110, 110, 110 ) );
-    painter.setPen( pen );
-    painter.drawRoundedRect( QRectF( .8, .8, w-2+.4, h+.4 ),2,2 );
-    painter.setPen( QPen(Qt::NoPen) );
-
-    QRectF rect;
-    QLinearGradient linearGrad( QPointF(w/2, 0), QPointF(w/2, h) );
-
-    if( this->isDown() || isChecked() ){
-        linearGrad.setColorAt( 0, QColor( 230, 230, 230 ) );
-        linearGrad.setColorAt( 1, QColor( 180, 180, 180 ) );
-        rect = QRectF( 1.3, 1.3, w-2, h );
-    }else{
-        linearGrad.setColorAt(0, Qt::white);
-        linearGrad.setColorAt(1, QColor( 200, 200, 200 ) );
-        rect = QRectF( 1, 1, w-2, h );
+    if( m_llave )
+    {
+        double d = rect.height();
+        painter.setBrush( tm->tono( down ? Tono::Azul : Tono::Cable ) );
+        painter.drawRoundedRect( rect, d/2, d/2 );
+        painter.setBrush( Qt::white );
+        double x = down ? rect.right()-d : rect.left();
+        painter.drawEllipse( QRectF( x, rect.top(), d, d ).adjusted( 1.8, 1.8,-1.8,-1.8 ) );
+        return;
     }
-    painter.setBrush( linearGrad );
-    painter.drawRoundedRect( rect, 2, 2 );
-
-    pen.setColor( QColor( 0, 0, 20 ) );
-    painter.setPen( pen );
-    painter.drawText( rect, Qt::AlignCenter, text() );
+    if( width() > height()*1.4 || !text().isEmpty() ) // Buttons with text
+    {
+        painter.setBrush( tm->tono( down ? Tono::Azul : Tono::Ficha ) );
+        painter.setPen( QPen( tm->tono( down ? Tono::Azul : Tono::Cable ), 0.8 ) );
+        painter.drawRoundedRect( rect, 3, 3 );
+        painter.setPen( down ? QColor( Qt::white ) : tm->tono( Tono::Texto ) );
+        painter.drawText( rect, Qt::AlignCenter, text() );
+        return;
+    }
+    painter.setBrush( tm->tono( Tono::Cable ) );      // Push button: cap that goes down when pressed
+    painter.drawRoundedRect( rect, 3.5, 3.5 );
+    QRectF cap = rect.adjusted( 1.8, 1.8,-1.8,-1.8 );
+    if( !down )
+    {
+        painter.setBrush( tm->tono( Tono::Azul ).darker( 150 ) );
+        painter.drawEllipse( cap );
+        cap.translate( 0,-1 );
+    }
+    painter.setBrush( down ? tm->tono( Tono::Azul ).lighter( 125 ) : tm->tono( Tono::Azul ) );
+    painter.drawEllipse( cap );
 }

@@ -27,12 +27,17 @@
 
 CircuitWidget* CircuitWidget::m_pSelf = 0l;
 
+#include <functional>
+#include <QTimer>
+#include <QStandardPaths>
+#include <QStyle>
+
 CircuitWidget::CircuitWidget( QWidget *parent  )
              : QWidget( parent )
              , m_verticalLayout( this )
              , m_circView( this )
              , m_outPane( this )
-             , m_circToolBar( this )
+             , m_circToolBar( *new QToolBar( this ) )
              , m_fileMenu( this )
              , m_infoMenu( this )
 {
@@ -48,7 +53,6 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     m_verticalLayout.setContentsMargins(0, 0, 0, 0);
     m_verticalLayout.setSpacing(0);
 
-    m_verticalLayout.addWidget( &m_circToolBar );
 
     m_mainSplitter = new QSplitter( this );
     m_mainSplitter->setObjectName("CircuitSplitter");
@@ -75,7 +79,7 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     //m_panelSplitter->addWidget( m_infoWidget );
     m_panelSplitter->addWidget( topWidget );
     m_panelSplitter->addWidget( &m_outPane );
-    m_panelSplitter->setSizes( {170, 500} );
+    m_panelSplitter->setSizes( { int( 270*MainWindow::self()->fontScale() ), 500 } );
 
     m_mainSplitter->addWidget( &m_circView );
     m_mainSplitter->addWidget( m_panelSplitter );
@@ -86,7 +90,6 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     font.setPixelSize( 14*scale );
     m_msgLabel = new QLabel( this );
     m_msgLabel->setFont( font );
-    m_msgLabel->setMaximumSize( 200*scale, 20*scale );
 
     m_recentCount = MainWindow::self()->settings()->value("Circuit/recentCircuits", 20 ).toInt();
     m_recentCount = qBound( 0, m_recentCount, (int)MaxRecentFiles );
@@ -98,8 +101,7 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     m_lastCircDir = MainWindow::self()->settings()->value("lastCircDir").toByteArray();
     if( m_lastCircDir.isEmpty() )
     {
-        QString appPath = QCoreApplication::applicationDirPath();
-        m_lastCircDir = appPath + "./data/examples";
+        m_lastCircDir = QStandardPaths::writableLocation( QStandardPaths::DocumentsLocation )+"/circuito.sim2";
     }
     m_infoWidget->setRate();
 }
@@ -206,68 +208,143 @@ void CircuitWidget::createActions()
 void CircuitWidget::createToolBars()
 {
     m_circToolBar.setObjectName( "m_circToolBar" );
+    m_circToolBar.setMovable( false );
 
-    double fs = MainWindow::self()->fontScale()*20;
-    m_circToolBar.setIconSize( QSize( fs, fs ) );
+    auto addSpace = [this]( int width ){
+        QWidget* spacer = new QWidget();
+        if( width ) spacer->setFixedWidth( width );
+        else        spacer->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
+        m_circToolBar.addWidget( spacer );
+    };
+    auto addButton = [this]( QString text, QString tip, std::function<void()> f ){
+        QToolButton* button = new QToolButton();
+        button->setText( text );
+        button->setToolTip( tip );
+        button->setCursor( Qt::PointingHandCursor );
+        connect( button, &QToolButton::clicked, this, [f](){ f(); } );
+        m_circToolBar.addWidget( button );
+        return button;
+    };
 
-    m_circToolBar.addAction( settAppAct );
-    QWidget* spacer = new QWidget();
-    spacer->setFixedWidth( 15 );
-    m_circToolBar.addWidget( spacer );
-    m_circToolBar.addSeparator();//..........................
+    QLabel* title = new QLabel( "Simulador" );
+    title->setObjectName( "titulo" );
+    m_circToolBar.addWidget( title );
+    addSpace( 12 );
 
-    for( int i=0; i<MaxRecentFiles; i++ ) m_fileMenu.addAction( recentFileActs[i] );
-    m_fileButton = new QToolButton( this );
-    m_fileButton->setToolTip( tr("Last Circuits") );
-    m_fileButton->setMenu( &m_fileMenu );
-    m_fileButton->setIcon( QIcon(":/lastfiles.svg") );
-    m_fileButton->setPopupMode( QToolButton::InstantPopup );
-    m_circToolBar.addWidget( m_fileButton );
-
-    m_circToolBar.addAction( newCircAct );
-
-    m_circToolBar.addAction( openCircAct );
-    m_circToolBar.addAction( saveCircAct );
-    m_circToolBar.addAction( saveCircAsAct );
-    spacer = new QWidget();
-    spacer->setFixedWidth( 15 );
-    m_circToolBar.addWidget( spacer );
-    m_circToolBar.addSeparator();//..........................
-
-    m_circToolBar.addAction( zoomFitAct );
-    m_circToolBar.addAction( zoomSelAct );
-    m_circToolBar.addAction( zoomOneAct );
-    spacer = new QWidget();
-    spacer->setFixedWidth( 20 );
-    m_circToolBar.addWidget( spacer );
-    m_circToolBar.addSeparator();//..........................
-
-    m_circToolBar.addAction( powerCircAct );
-    m_circToolBar.addAction( pauseSimAct );
-    m_circToolBar.addSeparator();//..........................
-
-    spacer = new QWidget();
-    spacer->setFixedWidth( 15 );
-    m_circToolBar.addWidget( spacer );
+    m_simButton = addButton( "", "Arranca o detiene la simulación (F5)", [this](){ powerCirc(); } );
+    m_simButton->setObjectName( "simular" );
+    m_pauseButton = addButton( "Pausa", "Congela la simulación donde está", [this](){ pauseCirc(); } );
+    addSpace( 6 );
     m_circToolBar.addWidget( m_msgLabel );
+    m_msgLabel->setObjectName( "estado" );
+    m_msgLabel->setMaximumSize( QWIDGETSIZE_MAX, QWIDGETSIZE_MAX );
+    addSpace( 0 );
 
-    spacer = new QWidget( this );
-    spacer->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
-    spacer->setVisible( true );
-    m_circToolBar.addWidget( spacer );
+    addButton( "Nuevo"  , "Circuito nuevo (Ctrl+N)"    , [this](){ newCircuit(); } );
+    addButton( "Abrir"  , "Abrir un circuito (Ctrl+O)" , [this](){ openCirc(); } );
+    addButton( "Guardar", "Guardar el circuito (Ctrl+S)", [this](){ saveCirc(); } );
+    addSpace( 6 );
+    addButton( "Centrar", "Muestra todo el circuito", [](){ CircuitView::self()->ajustar(); } );
 
+    QToolButton* marks = addButton( "0/1", "Muestra u oculta los números sobre los cables", [](){} );
+    marks->setCheckable( true );
+    marks->setChecked( ThemeManager::self()->numeros() );
+    connect( marks, &QToolButton::toggled, this, []( bool on ){
+        ThemeManager::self()->setNumeros( on );
+        MainWindow::self()->settings()->setValue( "numeros", on ); } );
+
+    m_themeButton = addButton( "", "Cambia entre tema claro y oscuro", [](){
+        ThemeManager* tm = ThemeManager::self();
+        tm->setTheme( tm->isDark() ? Theme::Light : Theme::Dark ); } );
+
+    // Everything else -------------------------------------
+    QMenu* menu = new QMenu( this );
+    menu->addAction( saveCircAsAct );
+    m_fileMenu.setTitle( tr("Last Circuits") );
+    for( int i=0; i<MaxRecentFiles; i++ ) m_fileMenu.addAction( recentFileActs[i] );
+    menu->addMenu( &m_fileMenu );
+    menu->addSeparator();
+    menu->addAction( zoomSelAct );
+    menu->addAction( zoomOneAct );
+    menu->addSeparator();
+
+    auto addToggle = [&]( QString text, bool on, std::function<void(bool)> f ){
+        QAction* act = menu->addAction( text );
+        act->setCheckable( true );
+        act->setChecked( on );
+        connect( act, &QAction::toggled, this, [f]( bool on ){ f( on ); } );
+        return act;
+    };
+    addToggle( "Cables que se encienden", MainWindow::self()->settings()->value( "animar", true ).toBool()
+             , []( bool on ){ Circuit::self()->setAnimateLogic( on ); Circuit::self()->update(); } );
+    addToggle( "Detalles de la simulación", false, [this]( bool on ){ m_panelSplitter->setVisible( on ); } );
+    m_editorAct = addToggle( "Editor de código", false, []( bool on ){ MainWindow::self()->mostrarEditor( on ); } );
+    addToggle( "Archivos y bibliotecas", false, []( bool on ){ MainWindow::self()->mostrarPestanias( on ); } );
+    menu->addSeparator();
+    menu->addAction( settAppAct );
+    m_infoMenu.setTitle( tr("Info") );
     m_infoMenu.addAction( infoAct );
     m_infoMenu.addAction( aboutAct );
     m_infoMenu.addAction( aboutQtAct );
+    menu->addMenu( &m_infoMenu );
 
-    m_infoButton = new QToolButton( this );
-    m_infoButton->setToolTip( tr("Info") );
-    m_infoButton->setMenu( &m_infoMenu );
-    m_infoButton->setIcon( QIcon(":/help.svg") );
-    m_infoButton->setPopupMode( QToolButton::InstantPopup );
-    m_circToolBar.addWidget( m_infoButton );
-    
-    m_circToolBar.addSeparator();//..........................
+    QToolButton* more = addButton( "Más", "Más opciones", [](){} );
+    more->setObjectName( "mas" );
+    more->setMenu( menu );
+    more->setPopupMode( QToolButton::InstantPopup );
+
+    m_panelSplitter->setVisible( false );
+    ThemeManager::self()->onThemeChange( this, [this](){ updateStyle(); } );
+    updateButtons();
+}
+
+void CircuitWidget::updateStyle()
+{
+    ThemeManager* tm = ThemeManager::self();
+    auto c = [tm]( Tono t ){ return tm->tono( t ).name(); };
+    double s = MainWindow::self()->fontScale();
+    auto px = [s]( double v ){ return QString::number( qRound( v*s ) )+"px"; };
+
+    m_circToolBar.setStyleSheet(
+        "QToolBar{ background:"+c( Tono::Panel )+"; border:0; border-bottom:1px solid "+c( Tono::Borde )
+            +"; padding:"+px( 5 )+" "+px( 10 )+"; spacing:"+px( 5 )+"; }"
+        "QLabel{ background:transparent; color:"+c( Tono::Texto )+"; font-size:"+px( 13 )+"; }"
+        "QLabel#titulo{ font-size:"+px( 18 )+"; font-weight:bold; }"
+        "QToolButton{ background:"+c( Tono::Ficha )+"; color:"+c( Tono::Texto )+"; border:1px solid "+c( Tono::Ficha )
+            +"; border-radius:"+px( 8 )+"; padding:"+px( 6 )+" "+px( 11 )+"; font-size:"+px( 13 )+"; }"
+        "QToolButton:hover, QToolButton:focus{ border-color:"+c( Tono::Azul )+"; }"
+        "QToolButton:checked{ background:"+c( Tono::AltoFicha )+"; color:"+c( Tono::AltoTexto )+"; font-weight:bold; }"
+        "QToolButton:disabled{ color:"+c( Tono::Cable )+"; }"
+        "QToolButton#mas::menu-indicator{ image:none; }"
+        "QToolButton#simular{ background:"+c( Tono::Accion )+"; color:"+c( Tono::AccionTexto )+"; border-color:"
+            +c( Tono::Accion )+"; font-weight:bold; }"
+        "QToolButton#simular[corriendo=\"true\"]{ background:"+c( Tono::Coral )+"; border-color:"+c( Tono::Coral )+"; color:#3A0D04; }"
+        "QToolButton#simular:hover{ border-color:"+c( Tono::Texto )+"; }" );
+
+    if( m_themeButton ) m_themeButton->setText( tm->isDark() ? "Tema claro" : "Tema oscuro" );
+}
+
+void CircuitWidget::updateButtons() // Follow the simulation state
+{
+    if( !m_simButton ) return;
+    bool active = Simulator::self() && ( Simulator::self()->isRunning() || Simulator::self()->isPaused() );
+    bool paused = Simulator::self() && Simulator::self()->isPaused();
+
+    if( !active ) m_speed = "";
+    m_simButton->setText( active ? "■  Detener" : "▶  Simular" );
+    m_simButton->setEnabled( powerCircAct->isEnabled() );
+    m_simButton->setProperty( "corriendo", active );
+    m_simButton->style()->unpolish( m_simButton );
+    m_simButton->style()->polish( m_simButton );
+    m_pauseButton->setText( paused ? "Seguir" : "Pausa" );
+    m_pauseButton->setEnabled( active && pauseSimAct->isEnabled() );
+}
+
+void CircuitWidget::showSpeed( double percent )
+{
+    if( !m_simButton ) return;
+    m_speed = "   Velocidad: "+QString::number( qRound( percent ) )+" %";
+    if( Simulator::self() && Simulator::self()->isRunning() && m_msgType == 0 ) m_msgLabel->setText( m_msg+m_speed );
 }
 
 bool CircuitWidget::newCircuit()
@@ -346,6 +423,7 @@ void CircuitWidget::loadCirc( QString path )
     MainWindow::self()->setFile(path.split("/").last());
 
     if( m_hideGui ) return;
+    m_circView.ajustar();
 
     QSettings* settings = MainWindow::self()->settings();
     settings->setValue( "lastCircDir", m_lastCircDir );
@@ -524,12 +602,13 @@ void CircuitWidget::setError( QString error )
 
 void CircuitWidget::setMsg( QString msg, int type )
 {
-    if     ( type == 0 ) m_msgLabel->setStyleSheet("QLabel { background-color: lightgreen; color: black;  font-weight: bold;}");
-    else if( type == 1 ) m_msgLabel->setStyleSheet("QLabel { background-color: orange;     color: white;  font-weight: bold;}");
-    else if( type == 2 ) m_msgLabel->setStyleSheet("QLabel { background-color: red;        color: yellow; font-weight: bold;}");
-    else if( type == 3 ) m_msgLabel->setStyleSheet("QLabel { background-color: blue;       color: white;  font-weight: bold;}");
-    else if( type == 4 ) m_msgLabel->setStyleSheet("QLabel { background-color: lightblue;  color: black;  font-weight: bold;}");
-    m_msgLabel->setText( "   "+msg+"   " );
+    static const Tono colors[] = { Tono::Accion, Tono::Suave, Tono::Coral, Tono::Azul, Tono::Azul }; // Ok, warning, error, debug, debug
+    m_msg     = msg.trimmed();
+    m_msgType = type;
+    m_msgLabel->setToolTip( m_msg );
+    m_msgLabel->setText( m_msg );
+    m_msgLabel->setStyleSheet( type == 0 ? "" : "color:"+ThemeManager::self()->tono( colors[qBound( 0, type, 4 )] ).name()+"; font-weight:bold;" );
+    QTimer::singleShot( 0, this, [this](){ updateButtons(); } ); // Once the simulation state has changed
 }
 
 void CircuitWidget::updateRecentFiles()
@@ -582,8 +661,6 @@ void CircuitWidget::updateIcons()
     aboutAct->setIcon(      ThemeManager::self()->icon(":/about.svg") );
     aboutQtAct->setIcon(    ThemeManager::self()->icon(":/about.svg") );
 
-    m_fileButton->setIcon( ThemeManager::self()->icon(":/lastfiles.svg") );
-    m_infoButton->setIcon( ThemeManager::self()->icon(":/help.svg") );
 
     // Restore power/pause icons based on current simulation state
     ///QString state = powerCircAct->iconText();

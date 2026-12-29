@@ -29,4 +29,8 @@ class Buffer : public Gate
         void updatePath() override;
 
         bool m_small;
+
+    protected:
+        QString nombre() override { return m_small ? "" : salidaInvertida() != m_inpPin[0]->inverted() ? "NOT" : "BUF"; }
+        QRectF zonaNombre() override { return QRectF(-8.5,-5, 12, 10 ); }
 };

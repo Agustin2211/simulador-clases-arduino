@@ -587,7 +587,7 @@ void IoComponent::setHidden( bool hid, bool hidArea, bool hidLabel )
 void IoComponent::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
 {
     Component::paint( p, o, w );
-    p->drawRect( m_area );
+    p->drawRoundedRect( m_area, 2.5, 2.5 );
 
     Component::paintSelected( p );
 }

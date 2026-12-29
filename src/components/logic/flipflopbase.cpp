@@ -5,7 +5,10 @@
  *                                                                         *
  ***( see copyright.txt file at root folder )*******************************/
 
+#include <QPainter>
+
 #include "flipflopbase.h"
+#include "thememanager.h"
 #include "simulator.h"
 #include "circuit.h"
 #include "iopin.h"
@@ -132,4 +135,17 @@ bool FlipFlopBase::rPinState()
 {
     if( m_useRS ) return m_rstPin->getInpState();
     return false;
+}
+
+void FlipFlopBase::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
+{
+    Component::paint( p, o, w );
+
+    p->setPen( QPen( m_theme->tono( Tono::FlipBorde ), 1.3 ) );
+    p->setBrush( m_theme->tono( Tono::FlipFondo ) );
+    p->drawRoundedRect( m_area, 3, 3 );
+
+    textoDerecho( p, m_area, itemType().remove("FlipFlop"), 6 );
+
+    Component::paintSelected( p );
 }

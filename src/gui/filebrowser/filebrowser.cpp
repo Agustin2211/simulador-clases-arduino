@@ -83,7 +83,7 @@ void FileBrowser::cdUp()
 void FileBrowser::openInEditor()
 {
     QString path = m_fileSystemModel->filePath( currentIndex() );
-    EditorWindow::self()->loadFile( path );
+    MainWindow::self()->mostrarEditor( true ), EditorWindow::self()->loadFile( path );
 }
 
 void FileBrowser::openExternally()
@@ -118,7 +118,7 @@ void FileBrowser::open()
         if( path.endsWith(".sim2")
          || path.endsWith(".sim1")
          || path.endsWith(".simu") ) CircuitWidget::self()->loadCirc( path );
-        else                         EditorWindow::self()->loadFile( path );
+        else                         MainWindow::self()->mostrarEditor( true ), EditorWindow::self()->loadFile( path );
     }
 }
 

@@ -61,7 +61,7 @@ Circuit::Circuit( int width, int height, CircuitView* parent )
     m_undo       = false;
     m_redo       = false;
     m_changed    = false;
-    m_animateLogic = false;
+    m_animateLogic = MainWindow::self()->settings()->value( "animar", true ).toBool(); // Same for all circuits
     m_animateCurr = false;
     m_ansiSymbols = false;
     m_showLinks   = true;
@@ -85,7 +85,7 @@ Circuit::Circuit( int width, int height, CircuitView* parent )
     if( settings->contains("Circuit/gridType") )
         m_gridType = settings->value("Circuit/gridType").toInt();
     else // Migrate from old "hideGrid" setting
-        m_gridType = settings->value("Circuit/hideGrid").toBool() ? gridNone : gridLines;
+        m_gridType = settings->value("Circuit/hideGrid").toBool() ? gridNone : gridDots;
     if( m_gridType < gridNone || m_gridType > gridMajor ) m_gridType = gridLines;
 
     m_gridSize = settings->value("Circuit/gridSize", 8 ).toInt();
@@ -459,7 +459,7 @@ void Circuit::loadStrDoc( QString &doc )
                 else if( prop.name == "stepsPS" ) m_simulator->setStepsPerSec(prop.value.toULongLong() );
                 else if( prop.name == "NLsteps" ) m_simulator->setMaxNlSteps( prop.value.toUInt() );
                 else if( prop.name == "reaStep" ) AnalogClock::self()->setPeriod( prop.value.toULongLong() );
-                else if( prop.name == "animate" ) m_animateLogic = prop.value.toInt();
+                else if( prop.name == "animate" ) {;} // User setting, not the one saved in the circuit
                 else if( prop.name == "anicurr" ) m_animateCurr = prop.value.toInt();
                 else if( prop.name == "ansi"    ) m_ansiSymbols = prop.value.toInt();
                 else if( prop.name == "links"   ) m_showLinks = prop.value.toInt();
@@ -1307,6 +1307,20 @@ void Circuit::dropEvent( QGraphicsSceneDragDropEvent* event )
     }
 }
 
+void Circuit::drawForeground( QPainter* painter, const QRectF &rect ) // 0/1 marks over all wires
+{
+    if( !m_animateLogic || !ThemeManager::self()->numeros() ) return;
+    if( !Simulator::self()->isRunning() && !Simulator::self()->isPaused() ) return;
+
+    for( Connector* con : m_connList )
+    {
+        if( con->isBus() || !con->endPin() ) continue;
+        for( ConnectorLine* line : *con->lineList() )
+            if( line->isVisible() && line->sceneBoundingRect().intersects( rect ) && line->hasMark() )
+                line->paintMark( painter );
+    }
+}
+
 void Circuit::drawBackground( QPainter* painter, const QRectF &rect )
 {
     /*painter->setBrush(QColor( 255, 255, 255 ) );
@@ -1322,7 +1336,7 @@ void Circuit::drawBackground( QPainter* painter, const QRectF &rect )
     {
         drawGrid( painter, rect );
 
-        QPen pen( QColor( 60, 60, 70 ), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
+        QPen pen( ThemeManager::self()->tono( Tono::Borde ), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin );
         painter->setPen( pen );
         painter->setBrush( Qt::transparent );
         painter->drawRect( m_scenerect );
@@ -1432,7 +1446,7 @@ void Circuit::drawGrid( QPainter* painter, const QRectF &rect )
             for( int x=x0; x<=endVX; x+=size )
                 for( int y=y0; y<=endVY; y+=size ) points.append( QPointF( x, y ) );
 
-            painter->setPen( QPen( fgColor, 1.5, Qt::SolidLine, Qt::RoundCap ) );
+            painter->setPen( QPen( fgColor, 1, Qt::SolidLine, Qt::RoundCap ) );
             painter->drawPoints( points );
         } break;
         case gridCross:
@@ -1470,6 +1484,7 @@ void Circuit::setGridSize( int size )
 void Circuit::setAnimateLogic( bool an )
 {
     m_animateLogic = an;
+    MainWindow::self()->settings()->setValue( "animar", an );
     for( Pin* pin : m_pinMap.values() ) pin->animate( an );
     update();
 }

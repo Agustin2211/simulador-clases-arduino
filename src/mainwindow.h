@@ -79,6 +79,8 @@ class MainWindow : public QMainWindow
         void setAutoUpdate( int a ) { m_autoUpdt = a; }
 
         void updateIcons();
+        void mostrarEditor( bool on );
+        void mostrarPestanias( bool on );
 
         int revision() { return m_revision; }
 

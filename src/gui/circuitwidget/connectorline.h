@@ -18,6 +18,9 @@ class ConnectorLine : public QGraphicsItem
     friend class Connector;
 
     public:
+        bool hasMark();
+        void paintMark( QPainter* p ); // 0/1 in the middle of the line, scene coordinates
+
         ConnectorLine( int x1, int y1, int x2, int y2, Connector* connector );
         ~ConnectorLine();
 

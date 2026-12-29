@@ -1,6 +1,8 @@
 <RCC>
     <qresource prefix="/">
     
+        <file alias="Lexend-Regular.ttf">../resources/fonts/Lexend-Regular.ttf</file>
+        <file alias="Lexend-Bold.ttf">../resources/fonts/Lexend-Bold.ttf</file>
         <file alias="Ubuntu-R.ttf">../resources/fonts/Ubuntu-R.ttf</file>
         <file alias="Ubuntu-B.ttf">../resources/fonts/Ubuntu-B.ttf</file>
         <file alias="UbuntuMono-B.ttf">../resources/fonts/UbuntuMono-B.ttf</file>

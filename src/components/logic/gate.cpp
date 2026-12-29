@@ -96,11 +96,21 @@ QPainterPath Gate::shape() const
     return m_path;
 }
 
+void Gate::pintarCuerpo( QPainter* p )
+{
+    p->setPen( QPen( m_theme->tono( Tono::CompuertaBorde ), 1.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin ) );
+    p->setBrush( m_theme->tono( Tono::CompuertaFondo ) );
+    p->drawPath( m_path );
+}
+
 void Gate::paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w )
 {
     Component::paint( p, o, w );
 
-    p->drawPath( m_path );
+    pintarCuerpo( p );
+
+    QString name = nombre();
+    if( !name.isEmpty() ) textoDerecho( p, zonaNombre(), name, 5 );
 
     Component::paintSelected( p );
 }
