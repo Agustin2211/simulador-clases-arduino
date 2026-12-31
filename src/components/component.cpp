@@ -80,9 +80,6 @@ Component::Component( QString type, QString id )
     font.setFamily( MainWindow::self()->defaultFontName() );
     font.setPixelSize( 10 );
     font.setLetterSpacing( QFont::PercentageSpacing, 100 );
-#ifdef _WIN32
-    font.setLetterSpacing( QFont::PercentageSpacing, 90 );
-#endif
 
     m_idLabel = new Label();
     m_idLabel->setComponent( this );

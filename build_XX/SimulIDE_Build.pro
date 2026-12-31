@@ -1,6 +1,6 @@
 
 
-BUILD_DIR = $$PWD
+BUILD_DIR = $$OUT_PWD
 
 
 include(../SimulIDE.pri)

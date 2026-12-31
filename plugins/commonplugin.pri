@@ -31,9 +31,14 @@ mkpath($$DESTDIR)
 INCLUDEPATH += $$PWD/../src/plugins
 
 win32 {
+    DEFINES += _WIN32_WINNT=0x0603 WINVER=0x0603   # Windows 8.1
+    contains( QT_ARCH, x86_64 ) { ARQ_WIN = 64 } else {
+        ARQ_WIN = 32
+        QMAKE_CXXFLAGS += -msse2 -mfpmath=sse -mstackrealign
+    }
     # Host exports its API with __declspec(dllexport), plugins import it
     DEFINES += MAINMODULE_EXPORT=__declspec\\\(dllimport\\\)
-    LIBS += $$PWD/../lib/libsimulide.a
+    LIBS += $$PWD/../lib/win$$ARQ_WIN/libsimulide.a
 }
 unix {
     DEFINES += MAINMODULE_EXPORT=

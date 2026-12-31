@@ -94,6 +94,11 @@ LIBS += -lz
 
 win32 {
     OS = Windows
+    DEFINES += _WIN32_WINNT=0x0603 WINVER=0x0603   # Windows 8.1
+    contains( QT_ARCH, x86_64 ) { ARQ_WIN = 64 } else {
+        ARQ_WIN = 32
+        QMAKE_CXXFLAGS += -msse2 -mfpmath=sse -mstackrealign
+    }
     QMAKE_LIBS += -lwsock32
     RC_ICONS += $$PWD/resources/icons/simulide.ico
     DEFINES += MAINMODULE_EXPORT=__declspec\\\(dllexport\\\)
@@ -125,6 +130,12 @@ contains( QMAKE_HOST.arch, arm64|aarch64 ) | contains( QMAKE_CC, .*aarch64.* ){
     }
 }
 
+win32 { # File properties in Windows
+    QMAKE_TARGET_PRODUCT = Simulador
+    QMAKE_TARGET_DESCRIPTION = Simulador
+    RC_LANG = 0x0C0A
+}
+
 contains( QMAKE_HOST.os, Windows ) {
     REV_NO = $$system("powershell -Command get-date -format yy-MM-dd")     # year-month-day
     BUILD_DATE = $$system("powershell -Command get-date -format dd-MM-yy") # day-month-year
@@ -148,8 +159,8 @@ TARGET_PREFIX = $$BUILD_DIR/executables/$$TARGET_NAME
 
 win32 {
     # Import library so plugins can link against exported host symbols
-    mkpath($$PWD/lib)
-    QMAKE_LFLAGS += -Wl,--out-implib,$$PWD/lib/libsimulide.a
+    mkpath($$PWD/lib/win$$ARQ_WIN)
+    QMAKE_LFLAGS += -Wl,--out-implib,$$PWD/lib/win$$ARQ_WIN/libsimulide.a
 }
 
 OBJECTS_DIR *= $$OUT_PWD/build/objects

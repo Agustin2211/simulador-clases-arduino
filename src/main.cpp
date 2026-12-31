@@ -10,6 +10,7 @@
 #include <QLibraryInfo>
 #include <QStandardPaths>
 #include <QtGui>
+#include <cstdio>
 
 #include "mainwindow.h"
 #include "circuitwidget.h"
@@ -55,7 +56,8 @@ int main( int argc, char *argv[] )
     qInstallMessageHandler( myMessageOutput );
 
 #ifdef _WIN32
-    if (AttachConsole(ATTACH_PARENT_PROCESS)) {
+    // Use the console it was started from, unless the output is already redirected
+    if( _fileno( stderr ) < 0 && AttachConsole(ATTACH_PARENT_PROCESS)) {
         freopen("CONOUT$", "w", stdout);
         freopen("CONOUT$", "w", stderr);
     }
@@ -93,9 +95,11 @@ int main( int argc, char *argv[] )
 
     bool noGui = false;
 
+    const QStringList args = app.arguments(); // argv loses accents in Windows
+    argc = args.size();
     for( int i=1; i<argc; ++i )
     {
-        QString arg = QString::fromStdString( argv[i] );
+        QString arg = args.at( i );
 
         if( arg == "-nogui")
         {
@@ -109,7 +113,7 @@ int main( int argc, char *argv[] )
                 qDebug() <<"ERROR: missing argument for"<< arg;
                 return 1;
             }
-            arg = QString::fromStdString( argv[i] );
+            arg = args.at( i );
             QTimer::singleShot( 500, [arg](){ BatchTest::doBatchTest( arg ); } );
             break;
         }

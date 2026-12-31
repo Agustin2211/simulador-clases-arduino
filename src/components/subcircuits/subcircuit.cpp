@@ -477,10 +477,7 @@ void SubCircuit::openCircuit()
     if( QFile::exists( backPath ) ) QFile::rename( backPath, backPath2 );
     QThread::msleep( 100 );
 
-    QString executable = QCoreApplication::applicationDirPath()+"/simulide";
-#ifndef Q_OS_UNIX
-    executable += ".exe";
-#endif
+    QString executable = QCoreApplication::applicationFilePath();
     QStringList args = {"-nogui", m_dataFile };
     QProcess openProc;
     openProc.startDetached( executable, args );

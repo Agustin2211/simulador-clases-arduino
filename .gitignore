@@ -27,3 +27,9 @@ plugins/*/build/
 resources/qm/
 paquete/
 __pycache__/
+
+# Windows
+build_win32/
+build_win64/
+plugins/*/build_win*/
+lib/

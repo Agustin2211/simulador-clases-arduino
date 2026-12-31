@@ -1,0 +1,11 @@
+Simulador de circuitos para clases.
+
+Es una versión modificada de SimulIDE (https://github.com/Arcachofo/SimulIDE-dev, revisión 238c167),
+de Santiago González y colaboradores. Licencia AGPL-3.0: ver licencias\COPYING.
+El código fuente está en https://github.com/Agustin2211/simulador-clases-arduino
+Si compartís este programa, compartí también su código fuente.
+
+Incluye Qt 5.15 (LGPL-3.0, https://www.qt.io; su código sale de los paquetes de Ubuntu 24.04)
+y la tipografía Lexend (SIL Open Font License 1.1: ver licencias\Lexend-OFL.txt).
+
+Guardá tus circuitos en Documentos: la carpeta del programa se reemplaza al actualizar.
