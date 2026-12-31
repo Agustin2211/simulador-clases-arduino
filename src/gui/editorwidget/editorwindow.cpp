@@ -324,4 +324,3 @@ void EditorWindow::loadCompilerSet( QString compilsPath, QMap<QString, compilDat
             else qDebug() << tr("Error Loading Compiler at:") <<"\n" << compilFilePath <<"\n";
 }   }   }
 
-#include  "moc_editorwindow.cpp"

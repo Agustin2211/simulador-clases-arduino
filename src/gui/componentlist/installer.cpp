@@ -13,6 +13,7 @@
 #include <QDirIterator>
 #include <QLockFile>
 #include <QTextStream>
+#include <QDebug>
 
 #include "installer.h"
 #include "componentlist.h"

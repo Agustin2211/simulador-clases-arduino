@@ -1105,4 +1105,3 @@ void LineNumberArea::mousePressEvent( QMouseEvent* event )
     }
 }
 
-#include "moc_codeeditor.cpp"

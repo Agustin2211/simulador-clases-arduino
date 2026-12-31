@@ -6,7 +6,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 PROG="${1:-$(ls "$AQUI"/../build_XX/executables/*/simulador 2>/dev/null | head -1)}"
 [ -x "$PROG" ] || { echo "No encuentro el programa. Compilalo primero."; exit 2; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-export HOME="$TMP" XDG_DATA_HOME="$TMP/datos" XDG_CONFIG_HOME="$TMP/config" QT_QPA_PLATFORM=offscreen
+export HOME="$TMP" XDG_DATA_HOME="$TMP/datos" XDG_CONFIG_HOME="$TMP/config" QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
 
 correr() { timeout 120 "$PROG" -test "$1" > "$2" 2>&1; }
 

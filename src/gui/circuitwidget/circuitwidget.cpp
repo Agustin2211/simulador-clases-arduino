@@ -672,4 +672,3 @@ void CircuitWidget::updateIcons()
     ///    pauseSimAct->setIcon( ThemeManager::self()->icon("simpaused.png") );
     ///else pauseSimAct->setIcon( ThemeManager::self()->icon("pausesim.png") );
 }
-#include "moc_circuitwidget.cpp"

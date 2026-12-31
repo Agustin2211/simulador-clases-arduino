@@ -686,4 +686,3 @@ void Simulator::addToSocketList( Socket* el )
 void Simulator::remFromSocketList( Socket* el )
 { m_socketList.removeOne(el); }
 
-#include "moc_simulator.cpp"

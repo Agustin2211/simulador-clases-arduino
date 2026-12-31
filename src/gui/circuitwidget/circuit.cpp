@@ -1528,4 +1528,3 @@ void Circuit::setUndoSteps( int steps )
     MainWindow::self()->settings()->setValue( "Circuit/undoSteps", QString::number(steps) );
 }
 
-#include "moc_circuit.cpp"

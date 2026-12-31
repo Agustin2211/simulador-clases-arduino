@@ -11,6 +11,9 @@
 #include <QStandardPaths>
 #include <QtGui>
 #include <cstdio>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "mainwindow.h"
 #include "circuitwidget.h"

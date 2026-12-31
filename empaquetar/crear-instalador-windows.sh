@@ -26,6 +26,7 @@ armar() { # bits, Qt, compilador
     find "$D" -name '*.dll' -o -name '*.exe' | xargs "$C-strip" --strip-unneeded
     cp -r "$R/ejemplos" "$D/ejemplos"
     cp "$R/COPYING" "$R/copyright.txt" "$R/resources/fonts/Lexend-OFL.txt" "$D/licencias/"
+    cp /usr/share/common-licenses/LGPL-3 "$D/licencias/Qt-LGPL-3.txt"; cp /usr/share/common-licenses/GPL-3 "$D/licencias/GPL-3.txt"
     sed 's/$/\r/' "$R/empaquetar/LEEME-windows.txt" > "$D/LEEME.txt"
 }
 armar 32 "$1" i686-w64-mingw32

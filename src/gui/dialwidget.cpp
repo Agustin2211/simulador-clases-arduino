@@ -98,4 +98,3 @@ void DialWidget::paintEvent( QPaintEvent* e )
 {
 }
 
-#include "moc_dialwidget.cpp"

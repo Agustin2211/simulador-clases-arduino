@@ -159,7 +159,8 @@ void MainWindow::closeEvent( QCloseEvent *event )
 
 void MainWindow::readSettings()
 {
-    restoreGeometry( m_settings->value("geometry" ).toByteArray());
+    if( !restoreGeometry( m_settings->value("geometry" ).toByteArray() ) )
+        setWindowState( windowState() | Qt::WindowMaximized ); // First run
     restoreState(    m_settings->value("windowState" ).toByteArray());
     m_mainSplitter->restoreState( m_settings->value("Centralsplitter/geometry").toByteArray());
     CircuitWidget::self()->splitter()->restoreState( m_settings->value("Circsplitter/geometry").toByteArray());
@@ -504,4 +505,3 @@ QSettings* MainWindow::settings() { return m_settings; }
 
 QSettings* MainWindow::compSettings() { return m_compSettings; }
 
-#include "moc_mainwindow.cpp"

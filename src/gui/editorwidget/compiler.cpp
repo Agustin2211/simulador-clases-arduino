@@ -385,4 +385,3 @@ bool Compiler::checkCommand( QString executable )
     return started;
 }
 
-#include "moc_compiler.cpp"

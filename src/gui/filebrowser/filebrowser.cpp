@@ -217,4 +217,3 @@ void FileBrowser::keyPressEvent( QKeyEvent *event )
     if( isEnter ) open();
 }
 
-#include  "moc_filebrowser.cpp"

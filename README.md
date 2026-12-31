@@ -1,6 +1,6 @@
 # Simulador para clases
 
-Simulador de circuitos en español para enseñar compuertas lógicas, flip-flops y proyectos con Arduino. Está pensado para Linux y para computadoras modestas. No necesita internet para funcionar.
+Simulador de circuitos en español para enseñar compuertas lógicas, flip-flops y proyectos con Arduino. Está pensado para netbooks con Windows 8.1 y otras computadoras modestas; también funciona en Linux. No necesita internet para funcionar.
 
 Es una versión modificada de [SimulIDE](https://github.com/Arcachofo/SimulIDE-dev), de Santiago González y colaboradores.
 
@@ -14,6 +14,7 @@ Es una versión modificada de [SimulIDE](https://github.com/Arcachofo/SimulIDE-d
 |---|---|---|
 | 1 | Instalador, pruebas automáticas y guardado seguro | Hecha; falta probarla en la netbook |
 | 2 | Interfaz nueva | Hecha; falta probarla en la netbook |
+| Windows | Versión e instalador para Windows 8.1 | Hecha y probada con Wine; falta probarla en la netbook |
 | 3 | Tabla de verdad, diagrama de tiempos y paso a paso | Pendiente |
 | 4 | Placas Arduino Uno, Nano y Mega | Pendiente (el chip del Uno ya funciona) |
 | 5 | Sensores y proyectos | Pendiente |
@@ -21,7 +22,31 @@ Es una versión modificada de [SimulIDE](https://github.com/Arcachofo/SimulIDE-d
 
 El detalle está en [docs/diseno.md](docs/diseno.md).
 
-## Compilar
+## Instalar en Windows
+
+Requiere Windows 8.1 o más nuevo, de 32 o 64 bits. Abrí `Simulador-0.3.0-Windows.exe` y seguí los pasos: se instala solo para tu usuario, sin clave de administrador. El instalador no tiene firma digital, así que Windows puede mostrar un aviso azul: tocá **Más información** y después **Ejecutar de todas formas**.
+
+## Compilar para Windows
+
+Se hace desde Ubuntu 24.04 con los paquetes de la sección siguiente, más los que indica `empaquetar/compilar-qt-windows.sh`. Primero Qt, una sola vez y para cada arquitectura:
+
+```bash
+empaquetar/compilar-qt-windows.sh 32 ~/qt-windows && empaquetar/compilar-qt-windows.sh 64 ~/qt-windows
+```
+
+Después el programa:
+
+```bash
+empaquetar/compilar-windows.sh 32 ~/qt-windows/qt-win32 && empaquetar/compilar-windows.sh 64 ~/qt-windows/qt-win64
+```
+
+Y el instalador, que queda en la carpeta `paquete`:
+
+```bash
+empaquetar/crear-instalador-windows.sh ~/qt-windows/qt-win32 ~/qt-windows/qt-win64
+```
+
+## Compilar para Linux
 
 En Linux Mint 22 o Ubuntu 24.04, instalá lo necesario:
 

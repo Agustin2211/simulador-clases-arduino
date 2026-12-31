@@ -969,4 +969,3 @@ void EditorWidget::updateIcons()
     for( CodeEditor* ce : getCodeEditors() ) ce->reloadSyntax();
 }
 
-#include  "moc_editorwidget.cpp"

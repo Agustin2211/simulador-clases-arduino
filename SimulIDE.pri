@@ -93,6 +93,7 @@ QMAKE_CXXFLAGS_DEBUG += -O0
 LIBS += -lz
 
 win32 {
+    CONFIG -= debug_and_release debug_and_release_target
     OS = Windows
     DEFINES += _WIN32_WINNT=0x0603 WINVER=0x0603   # Windows 8.1
     contains( QT_ARCH, x86_64 ) { ARQ_WIN = 64 } else {

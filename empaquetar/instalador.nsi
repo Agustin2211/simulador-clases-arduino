@@ -51,14 +51,20 @@ FunctionEnd
 
 ; Si el programa está abierto no se puede reemplazar: avisa y deja reintentar
 !macro ESPERAR_CERRADO
+  StrCpy $0 0
   ${Do}
     ClearErrors
     Delete "$INSTDIR\simulador.exe"
     ${IfNot} ${FileExists} "$INSTDIR\simulador.exe"
       ${ExitDo}
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "El Simulador está abierto. Guardá tu trabajo, cerralo y tocá Reintentar." /SD IDCANCEL IDRETRY +2
-    Abort
+    IntOp $0 $0 + 1
+    ${If} $0 < 7 ; Puede estar terminando de cerrarse
+      Sleep 500
+    ${Else}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "El Simulador está abierto. Guardá tu trabajo, cerralo y tocá Reintentar." /SD IDCANCEL IDRETRY +2
+      Abort
+    ${EndIf}
   ${Loop}
 !macroend
 

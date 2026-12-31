@@ -436,4 +436,3 @@ void PlotDisplay::paintEvent( QPaintEvent* /* event */ )
     p.end();
 }
 
-#include "moc_plotdisplay.cpp"

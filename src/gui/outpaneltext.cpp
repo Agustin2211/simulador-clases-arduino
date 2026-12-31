@@ -129,4 +129,3 @@ void OutHighlighter::highlightBlock( const QString &text )
     }
 }
 
-#include "moc_outpaneltext.cpp"
