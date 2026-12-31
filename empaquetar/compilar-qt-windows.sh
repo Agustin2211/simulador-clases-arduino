@@ -10,6 +10,11 @@ for m in qtbase qtsvg qtserialport qtmultimedia; do
     ls -d "$F/$m"-opensource-src-*/ >/dev/null 2>&1 || (cd "$F" && apt-get source "$m-opensource-src")
 done
 dir() { ls -d "$F/$1"-opensource-src-*/ | head -1; }
+# Ubuntu quita estos dos encabezados de su paquete
+WT="$(dir qtbase)src/3rdparty/wintab"; mkdir -p "$WT"
+for h in wintab.h pktdef.h; do
+    [ -s "$WT/$h" ] || curl -sSfL -o "$WT/$h" "https://raw.githubusercontent.com/qt/qtbase/v5.15.2/src/3rdparty/wintab/$h"
+done
 mkdir -p "$O/qtbase"; cd "$O/qtbase"
 "$(dir qtbase)configure" -prefix "$P" -xplatform win32-g++ -device-option CROSS_COMPILE=$T- -release -shared \
     -opensource -confirm-license -nomake examples -nomake tests -no-opengl -no-openssl -no-dbus -no-icu \
