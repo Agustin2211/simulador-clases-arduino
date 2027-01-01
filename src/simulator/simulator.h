@@ -82,6 +82,23 @@ class MAINMODULE_EXPORT Simulator : public QObject
         bool isPaused()  { return (m_state == SIM_PAUSED); }
         bool isPauseDebug() { return (m_state == SIM_PAUSED && m_debug == true); }
 
+        // Step by step: run until outputs are settled after next clock edge, then pause
+        void pedirPaso( uint64_t settle, bool hasClock );
+        void flanco( bool rising )          // Called by clocks at each edge
+        {
+            if( !m_paso || m_pararEn ) return;
+            m_pararEn = m_circTime+m_asiento;
+            m_sube    = rising;
+            m_hubo    = true;
+        }
+        bool pausaPaso() { return (m_state == SIM_PAUSED && m_pausaPaso); }
+        bool enPaso()    { return m_paso; }
+
+        // Run a private simulation in this thread, without timer (truth table of the whole circuit)
+        void startManual();
+        void runManual( uint64_t ps );
+        bool isManual() { return m_manual; }
+
         uint64_t circTime() { return m_circTime; }
 
         void timerEvent( QTimerEvent* e );
@@ -115,6 +132,7 @@ class MAINMODULE_EXPORT Simulator : public QObject
         inline void addToNoLinList( eElement* el ) { el->nextChanged = m_nonLinear;  m_nonLinear = el; }
 
         void createNodes();
+        void initElements();
         void resetSim();
         void runCircuit();
         inline void solveCircuit();
@@ -160,6 +178,16 @@ class MAINMODULE_EXPORT Simulator : public QObject
         bool m_debug;
         bool m_converged;
         bool m_pauseCirc;
+
+        bool m_manual = false;
+        bool m_paso = false;          // Running to next clock edge
+        bool m_pasoReloj = false;     // There is a clock to wait for
+        bool m_pasoListo = false;
+        bool m_pausaPaso = false;     // Paused by a step: no frame average for brightness
+        bool m_sube = false;
+        bool m_hubo = false;
+        uint64_t m_asiento = 0;
+        uint64_t m_pararEn = 0;
 
         int m_error;
         int m_warning;

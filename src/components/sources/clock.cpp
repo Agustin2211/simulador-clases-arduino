@@ -66,6 +66,7 @@ void Clock::runEvent()
 {
     m_state = !m_state;
     m_outpin->setOutState( m_state );
+    Simulator::self()->flanco( m_state );
 
     uint64_t remainerInt = getRemainer();
 

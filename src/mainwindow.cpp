@@ -31,6 +31,7 @@
 #include "thememanager.h"
 #include "utils.h"
 #include "paleta.h"
+#include "panelelegido.h"
 #include <QPushButton>
 #include <QTabBar>
 
@@ -85,8 +86,8 @@ MainWindow::MainWindow()
 
     if( m_settings->value("aspecto").toInt() < 2 ) // First run with the classroom look: drop values of the old one
     {
-        for( QString key : { "fontName", "theme", "geometry", "windowState", "Centralsplitter/geometry"
-                           , "Circsplitter/geometry", "Circuit/gridType" } ) m_settings->remove( key );
+        for( QString key : { "fontName", "theme", "geometry", "windowState", "Centralsplitter4/geometry"
+                           , "Circsplitter3/geometry", "Circuit/gridType" } ) m_settings->remove( key );
         m_settings->setValue( "aspecto", 2 );
     }
     QString fontName = "Lexend";
@@ -133,6 +134,7 @@ MainWindow::~MainWindow(){ }
 void MainWindow::hideGui()
 {
     m_sidepanel->hide();
+    m_elegido->hide();
     m_editor->hide();
     m_circuitW->hideGui();
     Circuit::self()->setAutoBck( -1 );
@@ -141,7 +143,9 @@ void MainWindow::hideGui()
 void MainWindow::keyPressEvent( QKeyEvent* event)
 {
     if( event->key() == Qt::Key_F5 )
-        CircuitWidget::self()->powerCircOn();
+        CircuitWidget::self()->powerCirc();
+    else if( event->key() == Qt::Key_F6 )
+        CircuitWidget::self()->paso();
     else
         QMainWindow::keyPressEvent( event);
 }
@@ -162,8 +166,8 @@ void MainWindow::readSettings()
     if( !restoreGeometry( m_settings->value("geometry" ).toByteArray() ) )
         setWindowState( windowState() | Qt::WindowMaximized ); // First run
     restoreState(    m_settings->value("windowState" ).toByteArray());
-    m_mainSplitter->restoreState( m_settings->value("Centralsplitter/geometry").toByteArray());
-    CircuitWidget::self()->splitter()->restoreState( m_settings->value("Circsplitter/geometry").toByteArray());
+    m_mainSplitter->restoreState( m_settings->value("Centralsplitter4/geometry").toByteArray());
+    CircuitWidget::self()->splitter()->restoreState( m_settings->value("Circsplitter3/geometry").toByteArray());
 
     m_autoBck = 15;
     if( m_settings->contains("autoBck") ) m_autoBck = m_settings->value("autoBck").toInt();
@@ -185,8 +189,8 @@ void MainWindow::writeSettings()
     m_settings->setValue("fontScale", m_fontScale );
     m_settings->setValue("geometry",  saveGeometry() );
     m_settings->setValue("windowState", saveState() );
-    m_settings->setValue("Centralsplitter/geometry", m_mainSplitter->saveState() );
-    m_settings->setValue("Circsplitter/geometry", CircuitWidget::self()->splitter()->saveState() );
+    m_settings->setValue("Centralsplitter4/geometry", m_mainSplitter->saveState() );
+    m_settings->setValue("Circsplitter3/geometry", CircuitWidget::self()->splitter()->saveState() );
     m_settings->setValue( "theme", (int)ThemeManager::self()->theme() );
 
     m_installer->writeSettings();
@@ -310,6 +314,7 @@ void MainWindow::createWidgets()
 
     m_installer = new Installer( this );
     m_fileTree  = new FileWidget( this );
+    m_elegido   = new PanelElegido( this );
     m_circuitW  = new CircuitWidget( this );
 
     m_components = new ComponentList( m_sidepanel );
@@ -345,6 +350,7 @@ void MainWindow::createWidgets()
     m_sidepanel->setTabToolTip( 2, tr("Files") );
 
     m_mainSplitter->addWidget( m_circuitW );
+    m_mainSplitter->addWidget( m_elegido );
 
     m_editor = new EditorWindow( this );
     m_mainSplitter->addWidget( m_editor );
@@ -359,7 +365,8 @@ void MainWindow::createWidgets()
     m_mainSplitter->setHandleWidth( 4 );
     m_mainSplitter->setStretchFactor( 0, 0 );
     m_mainSplitter->setStretchFactor( 1, 1 );
-    m_mainSplitter->setSizes( { int( 215*m_fontScale ), 700, 450 } );
+    m_mainSplitter->setStretchFactor( 2, 0 );
+    m_mainSplitter->setSizes( { int( 215*m_fontScale ), 700, int( 225*m_fontScale ), 450 } );
 
     this->showMaximized();
 }

@@ -23,6 +23,7 @@ class QPushButton;
 class QSplitter;
 class QSettings;
 class ThemeManager;
+class PanelElegido;
 
 enum Langs {
     English = 0,
@@ -80,6 +81,7 @@ class MainWindow : public QMainWindow
 
         void updateIcons();
         void mostrarEditor( bool on );
+        PanelElegido* panelElegido() { return m_elegido; }
         void mostrarPestanias( bool on );
 
         int revision() { return m_revision; }
@@ -146,6 +148,7 @@ class MainWindow : public QMainWindow
         QTabWidget*    m_sidepanel;
         
         QSplitter*  m_mainSplitter;
+        PanelElegido* m_elegido = nullptr;
 
  static MainWindow* m_pSelf;
 };

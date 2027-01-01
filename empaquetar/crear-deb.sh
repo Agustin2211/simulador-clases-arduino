@@ -1,7 +1,7 @@
 #!/bin/bash
 # Arma paquete/simulador_<versión>_amd64.deb con lo ya compilado.
 set -euo pipefail
-RAIZ="$(cd "$(dirname "$0")/.." && pwd)"; VERSION="${1:-0.3.0}"
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"; VERSION="${1:-0.4.0}"
 PROG="$(ls "$RAIZ"/build_XX/executables/*/simulador)"
 AVR="$RAIZ/plugins/avr/build/bin/libavr.so"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; chmod 755 "$T"

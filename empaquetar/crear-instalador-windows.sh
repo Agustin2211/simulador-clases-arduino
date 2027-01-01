@@ -2,7 +2,7 @@
 # Arma paquete/Simulador-<versión>-Windows.exe con lo ya compilado para 32 y 64 bits.
 # Uso: empaquetar/crear-instalador-windows.sh <Qt de 32 bits> <Qt de 64 bits> [versión]
 set -euo pipefail
-R="$(cd "$(dirname "$0")/.." && pwd)"; V="${3:-0.3.0}"
+R="$(cd "$(dirname "$0")/.." && pwd)"; V="${3:-0.4.0}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 armar() { # bits, Qt, compilador
     local D="$T/win$1" Q="$2" C="$3" nuevas=1

@@ -30,6 +30,11 @@ class FlipFlopBase : public LogicComponent
         void voltChanged() override;
         void runEvent() override{ IoComponent::runOutputs(); }
 
+        IoPin* pinS() { return m_useRS ? m_setPin : nullptr; }
+        IoPin* pinR() { return m_useRS ? m_rstPin : nullptr; }
+        IoPin* pinReloj() { return m_trigger == None ? nullptr : m_clkPin; }
+        IoPin* pinDato( int i ) { return i < m_dataPins ? m_inpPin[i] : nullptr; }
+
         bool sPinState();
         bool rPinState();
 

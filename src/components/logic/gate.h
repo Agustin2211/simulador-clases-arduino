@@ -30,6 +30,8 @@ class Gate : public LogicComponent
 
         void setNumInputs( int pins );
 
+        bool salidaPara( uint inputs ); // Output level for these input levels (bit 0 = first input)
+
         QPainterPath shape() const override;
 
         void paint( QPainter* p, const QStyleOptionGraphicsItem* o, QWidget* w ) override;

@@ -19,6 +19,7 @@ FORMS       += $$files( $$PWD/src/*.ui, true )
 RESOURCES    = $$PWD/src/application.qrc
 
 INCLUDEPATH += $$PWD/src \
+    $$PWD/src/gui/explicar \
     $$PWD/src/components \
     $$PWD/src/components/active \
     $$PWD/src/components/connectors \

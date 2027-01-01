@@ -22,6 +22,7 @@
 #include "e-element.h"
 #include "socket.h"
 #include "node.h"
+#include "registro.h"
 
 Simulator* Simulator::m_pSelf = nullptr;
 
@@ -127,6 +128,13 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
 
     waitThread(); // Stop remaining parallel thread
     if( m_debug && m_state == SIM_PAUSED ) CircuitWidget::self()->debugPaused();
+    if( m_pasoListo )
+    {
+        m_paso = m_pasoListo = false;
+        m_pararEn = 0;
+        CircuitWidget::self()->pasoListo( m_hubo, m_sube ); // Pauses the simulation
+        m_pausaPaso = true;
+    }
 
     // Animation reads node voltages/currents, so it must run before the solver thread is started
     if( Circuit::self()->animateLogic() )
@@ -223,6 +231,12 @@ void Simulator::runCircuit()
     uint64_t endRun = m_circTime + m_psPF; // Run upto next Timer event
     uint64_t nextTime;
 
+    if( m_paso )
+    {
+        if( !m_pasoReloj && !m_pararEn ) m_pararEn = m_circTime + m_asiento;
+        endRun = UINT64_MAX;               // As fast as possible: Timer breaks the loop at next frame
+    }
+
     while( true )          // Simulator event loop
     {
         //if( QemuDevice::self() )
@@ -237,6 +251,7 @@ void Simulator::runCircuit()
 
         nextTime = m_firstEvent->eventTime;
         if( nextTime > endRun ) break;           // All events for this Timer Tick are done
+        if( m_paso && m_pararEn && nextTime > m_pararEn ) break;
 
         m_circTime = nextTime;
         while( m_circTime == nextTime )          // Run all event with same timeStamp
@@ -259,6 +274,15 @@ void Simulator::runCircuit()
     }
     m_loopTime = m_RefTimer.nsecsElapsed();
 
+    if( m_paso )
+    {
+        if( m_state > SIM_WAITING ) // Not broken: step completed
+        {
+            m_circTime = m_pararEn ? m_pararEn : m_circTime + m_psPF; // No more events without clock edge
+            m_pasoListo = true;
+        }
+        return;
+    }
     if     ( m_state >  SIM_WAITING ) m_circTime = endRun;
     //else if( m_state == SIM_WAITING ) m_state = SIM_PAUSED;
     //qDebug() << "\n---------------------------------------------\n";
@@ -450,13 +474,8 @@ void Simulator::createNodes()
     /// qDebug() <<"  Created      "<< i << "\teNodes"<<pinList.size()<<"Pins";
 }
 
-void Simulator::startSim( bool paused )
+void Simulator::initElements()
 {
-    resetSim();
-    setPsPerSec( m_psPerSec );
-    m_debug = paused;
-    m_state = SIM_STARTING;
-
     qDebug() <<"\nStarting Circuit Simulation...\n";
 
     for( Socket* sock : m_socketList ) sock->connectPins( true );
@@ -483,6 +502,18 @@ void Simulator::startSim( bool paused )
     for( eElement* el : m_elementList ) el->stamp();
 
     m_matrix->createMatrix( m_eNodeList );
+}
+
+void Simulator::startSim( bool paused )
+{
+    resetSim();
+    setPsPerSec( m_psPerSec );
+    m_debug = paused;
+    m_pausaPaso = false;
+    m_state = SIM_STARTING;
+
+    if( Registro::self() ) Registro::self()->enganchar(); // Signals for the timing diagram
+    initElements();
 
     /// qDebug() << "\nCircuit Matrix looks good";
 
@@ -514,6 +545,38 @@ void Simulator::startSim( bool paused )
     timerEvent( nullptr );
 }
 
+void Simulator::startManual()
+{
+    resetSim();
+    m_debug  = false;
+    m_manual = true;
+    m_state  = SIM_STARTING;
+    initElements();
+    for( Updatable* el : m_updateList ) el->updateStep(); // Apply state of sources and switches
+    m_state  = SIM_PAUSED;
+}
+
+void Simulator::runManual( uint64_t ps )
+{
+    if( !m_manual ) return;
+    uint64_t psPF = m_psPF;
+    m_psPF  = ps;
+    m_state = SIM_RUNNING;
+    runCircuit();
+    m_state = SIM_PAUSED;
+    m_psPF  = psPF;
+}
+
+void Simulator::pedirPaso( uint64_t settle, bool hasClock ) // Must be stopped or paused
+{
+    m_asiento   = settle;
+    m_pasoReloj = hasClock;
+    m_pararEn   = 0;
+    m_pasoListo = false;
+    m_hubo      = false;
+    m_paso      = true;
+}
+
 void Simulator::stopSim()
 {
     if( m_timerId != 0 ){                   // Stop Timer
@@ -521,6 +584,8 @@ void Simulator::stopSim()
         m_timerId = 0;
     }
     m_state = SIM_STOPPED;
+    m_manual = m_paso = m_pasoListo = m_pausaPaso = false;
+    m_pararEn = 0;
     if( !m_CircuitFuture.isFinished() ) m_CircuitFuture.waitForFinished();
 
     qDebug() << "\n    Simulation Stopped ";
@@ -549,6 +614,7 @@ void Simulator::pauseSim() // Only pause simulation, don't update UI
 {
     if( m_state <= SIM_PAUSED ) return;
     waitThread();
+    if( m_paso ) { m_paso = m_pasoListo = false; m_pararEn = 0; } // Step canceled by user
     m_oldState = m_state;
     m_state = SIM_PAUSED;
 }
@@ -557,6 +623,7 @@ void Simulator::resumeSim()
 {
     if( m_state != SIM_PAUSED ) return;
     m_state = m_oldState;
+    m_pausaPaso = false;
 
     m_realSpeed = 0;            // Restart speed measurement: don't count time in pause
     m_lastStep  = m_tStep;

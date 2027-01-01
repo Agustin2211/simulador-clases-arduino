@@ -28,6 +28,7 @@ class eLed : public eResistor
         void   setResistance( double resist ) override ;
         double resistance() override { return m_impedance; }
 
+        bool   conduce() { return m_current > 5e-4; } // Visible light right now
         double brightness() { return m_brightness; }
         double overCurrent() { return m_avgCurrent/m_maxCurrent; }
 

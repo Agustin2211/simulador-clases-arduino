@@ -101,8 +101,9 @@ void eLed::updateBright()
     }
     updateVI();
 
-    if( Simulator::self()->isPauseDebug() )
+    if( Simulator::self()->isPauseDebug() || Simulator::self()->pausaPaso() ) // Now, not the average
     {
+        m_avgCurrent = m_current;
         double bright = qPow( m_current/m_maxCurrent, 1.0/2.0 );
         m_intensity  = uint32_t(bright*255);
     }

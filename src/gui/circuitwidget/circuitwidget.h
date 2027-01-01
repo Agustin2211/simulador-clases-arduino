@@ -20,6 +20,7 @@ class AboutDialog;
 class AppDialog;
 class InfoWidget;
 class CurrentWidget;
+class Cronograma;
 class QToolButton;
 
 class MAINMODULE_EXPORT CircuitWidget : public QWidget
@@ -45,6 +46,7 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
         void powerCircOn();
         void powerCircOff();
         void powerCircDebug();
+        void pasoListo( bool edge, bool rising ); // From simulator: step completed
         void pauseDebug();
         void debugPaused();
         void resumeDebug();
@@ -73,6 +75,7 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
         void saveCircAs();
         void powerCirc();
         void pauseCirc();
+        void paso();                              // Run to next clock edge and pause
         void settApp();
         void openInfo();
         void about();
@@ -125,6 +128,9 @@ class MAINMODULE_EXPORT CircuitWidget : public QWidget
 
         QToolButton* m_simButton = nullptr;
         QToolButton* m_pauseButton = nullptr;
+        QToolButton* m_stepButton = nullptr;
+        Cronograma* m_cronograma = nullptr;
+        int m_pasos = 0;
         QToolButton* m_themeButton = nullptr;
         QAction* m_editorAct = nullptr;
 

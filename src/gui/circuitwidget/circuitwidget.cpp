@@ -13,6 +13,9 @@
 #include <QSettings>
 
 #include "circuitwidget.h"
+#include "clock.h"
+#include "cronograma.h"
+#include "panelelegido.h"
 #include "editorwindow.h"
 #include "mainwindow.h"
 #include "simulator.h"
@@ -82,8 +85,13 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     m_panelSplitter->setSizes( { int( 270*MainWindow::self()->fontScale() ), 500 } );
 
     m_mainSplitter->addWidget( &m_circView );
+    m_cronograma = new Cronograma( this );
+    m_mainSplitter->addWidget( m_cronograma );
     m_mainSplitter->addWidget( m_panelSplitter );
-    m_mainSplitter->setSizes( {500, 100} );
+    m_mainSplitter->setStretchFactor( 0, 1 );
+    m_mainSplitter->setStretchFactor( 1, 0 );
+    m_mainSplitter->setCollapsible( 1, false );
+    m_mainSplitter->setSizes( { 500, m_cronograma->sizeHint().height(), 100 } );
 
     QFont font( MainWindow::self()->defaultFontName(), 10, QFont::Bold );
     double scale = MainWindow::self()->fontScale();
@@ -124,6 +132,8 @@ void CircuitWidget::clear()
         m_appPropW->deleteLater();
         m_appPropW = nullptr;
     }
+    m_cronograma->limpiar();
+    MainWindow::self()->panelElegido()->limpiar();
     m_circView.clear();
     m_infoWidget->setCircTime( 0 );
 }
@@ -234,6 +244,7 @@ void CircuitWidget::createToolBars()
     m_simButton = addButton( "", "Arranca o detiene la simulación (F5)", [this](){ powerCirc(); } );
     m_simButton->setObjectName( "simular" );
     m_pauseButton = addButton( "Pausa", "Congela la simulación donde está", [this](){ pauseCirc(); } );
+    m_stepButton = addButton( "Paso a paso", "Avanza hasta el próximo cambio del reloj y se detiene (F6)", [this](){ paso(); } );
     addSpace( 6 );
     m_circToolBar.addWidget( m_msgLabel );
     m_msgLabel->setObjectName( "estado" );
@@ -277,6 +288,15 @@ void CircuitWidget::createToolBars()
     };
     addToggle( "Cables que se encienden", MainWindow::self()->settings()->value( "animar", true ).toBool()
              , []( bool on ){ Circuit::self()->setAnimateLogic( on ); Circuit::self()->update(); } );
+    auto addPanel = [&]( QString text, QString key, QWidget* widget ){
+        bool on = MainWindow::self()->settings()->value( key, true ).toBool();
+        widget->setVisible( on );
+        addToggle( text, on, [key, widget]( bool on ){
+            widget->setVisible( on );
+            MainWindow::self()->settings()->setValue( key, on ); } );
+    };
+    addPanel( "Diagrama de tiempos", "cronograma", m_cronograma );
+    addPanel( "Componente elegido", "elegido", MainWindow::self()->panelElegido() );
     addToggle( "Detalles de la simulación", false, [this]( bool on ){ m_panelSplitter->setVisible( on ); } );
     m_editorAct = addToggle( "Editor de código", false, []( bool on ){ MainWindow::self()->mostrarEditor( on ); } );
     addToggle( "Archivos y bibliotecas", false, []( bool on ){ MainWindow::self()->mostrarPestanias( on ); } );
@@ -338,6 +358,7 @@ void CircuitWidget::updateButtons() // Follow the simulation state
     m_simButton->style()->polish( m_simButton );
     m_pauseButton->setText( paused ? "Seguir" : "Pausa" );
     m_pauseButton->setEnabled( active && pauseSimAct->isEnabled() );
+    m_stepButton->setEnabled( powerCircAct->isEnabled() );
 }
 
 void CircuitWidget::showSpeed( double percent )
@@ -469,7 +490,7 @@ void CircuitWidget::saveCirc( QString file )
 
 void CircuitWidget::powerCirc()
 {
-    if( Simulator::self()->isPaused() )          powerCircOff();
+    if( Simulator::self()->isPaused() || Simulator::self()->enPaso() ) powerCircOff();
     else if( powerCircAct->iconText() == "Off" ) powerCircOn();
     else if( powerCircAct->iconText() == "On" )  powerCircOff();
 }
@@ -477,6 +498,7 @@ void CircuitWidget::powerCirc()
 void CircuitWidget::powerCircOn()
 {
     Circuit::self()->saveBackup(); // No backups are made while the simulation is running
+    m_pasos = 0;
 
     powerCircAct->setIcon( QIcon(":/poweron.png") );
     powerCircAct->setText(tr("Stop Simulation"));
@@ -567,6 +589,37 @@ void CircuitWidget::pauseCirc()
         powerCircAct->setIcon( QIcon(":/poweron.png") );
         powerCircAct->setIconText("On");
     }
+}
+
+void CircuitWidget::paso()
+{
+    Simulator* sim = Simulator::self();
+    if( !powerCircAct->isEnabled() || sim->enPaso() ) return;
+
+    double fastest = 0;
+    for( Component* comp : *Circuit::self()->compList() )
+        if( Clock* clock = dynamic_cast<Clock*>( comp ) )
+            if( clock->running() ) fastest = qMax( fastest, clock->freq() );
+
+    // Stop a bit after the edge: outputs are settled and the change can be seen in the timing diagram
+    uint64_t settle = fastest > 0 ? qMin( 250e9, 1e12/fastest/8 ) : 250e9;
+
+    if( !sim->isRunning() )
+    {
+        sim->pedirPaso( settle, fastest > 0 );
+        powerCircOn();
+        return;
+    }
+    if( !sim->isPaused() ) sim->pauseSim();
+    sim->pedirPaso( settle, fastest > 0 );
+    sim->resumeSim();
+}
+
+void CircuitWidget::pasoListo( bool edge, bool rising )
+{
+    if( !Simulator::self()->isPaused() ) pauseCirc();
+    m_pasos++;
+    setMsg( "Paso "+QString::number( m_pasos )+( !edge ? "" : rising ? ": el reloj sube" : ": el reloj baja" ), 3 );
 }
 
 void CircuitWidget::updtAppDialog()

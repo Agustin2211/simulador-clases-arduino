@@ -3,12 +3,12 @@
 28 de diciembre de 2026. Imagen de referencia: [tema oscuro](maqueta/simulador-v2-oscuro.png) y [tema claro](maqueta/simulador-v2-claro.png).
 
 ## Para qué es
-Un programa instalado en Linux para mostrar en clase compuertas, flip-flops y proyectos electrónicos con Arduino y sensores a alumnos de 14 a 16 años. Reemplaza a Proteus en una netbook que ya no puede con Windows. Tiene que ser lindo de ver y no sentirse aburrido.
+Un programa instalado en Windows 8.1 para mostrar en clase compuertas, flip-flops y proyectos electrónicos con Arduino y sensores a alumnos de 14 a 16 años. Reemplaza a Proteus en las netbooks del gobierno. Tiene que ser lindo de ver y no sentirse aburrido.
 
 Los ejercicios los da el docente en papel. El programa solamente simula.
 
 ## Qué tiene que hacer
-1. Instalarse con un `.deb` en Linux Mint XFCE de 64 bits, con ícono en el menú.
+1. Instalarse en Windows 8.1, de 32 o 64 bits, sin clave de administrador. También hay un `.deb` para Linux Mint de 64 bits.
 2. Funcionar sin internet.
 3. Simular compuertas (AND, OR, NOT, NAND, NOR, XOR, XNOR) y flip-flops RS, JK, D y T, también cuando el latch se arma con compuertas sueltas.
 4. Simular Arduino Uno, Mega y Nano, conectados al mismo circuito que las compuertas y los sensores.
@@ -94,6 +94,6 @@ Cada sensor tiene un control sencillo sobre el componente (por ejemplo, una peri
 
 ## Decisiones mías, a corregir si hace falta
 - Nombre provisorio: "Simulador".
-- Primero Linux. Windows queda para más adelante.
+- Cambio de planes: se usa Windows 8.1 en vez de Linux. La versión de Linux se mantiene.
 - Las animaciones se pueden apagar para ahorrar procesador.
 - Licencia AGPL, la misma de SimulIDE: si se reparte el programa, hay que ofrecer también el código.

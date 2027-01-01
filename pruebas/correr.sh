@@ -30,3 +30,5 @@ correr "$TMP/falsos" "$TMP/log2"
 fallas=$(grep -oE '^[0-9]+ Tests failed' "$TMP/log2" | cut -d' ' -f1)
 [ "${fallas:-0}" -eq "$total" ] || { echo "FALLÓ: con valores falsos debían fallar $total y fallaron ${fallas:-0}"; exit 1; }
 echo "BIEN: $total circuitos correctos. Control: con valores falsos fallan los $total."
+
+python3 -B "$AQUI/explicar.py" "$PROG" "$TMP/explicar" || { echo "FALLÓ: herramientas para explicar"; exit 1; }

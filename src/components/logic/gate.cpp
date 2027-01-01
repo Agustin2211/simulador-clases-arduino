@@ -76,6 +76,14 @@ void Gate::voltChanged()
     scheduleOutPuts( this );
 }
 
+bool Gate::salidaPara( uint inputs )
+{
+    int count = 0;
+    for( uint i=0; i<m_inpPin.size(); ++i )
+        if( bool( inputs & 1<<i ) != m_inpPin[i]->inverted() ) count++;
+    return calcOutput( count ) != m_outPin[0]->inverted();
+}
+
 bool Gate::calcOutput( int inputs )
 {
     return ((uint)inputs == m_inpPin.size()); // Default for: Buffer, Inverter, And, Nand

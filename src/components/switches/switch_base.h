@@ -31,6 +31,9 @@ class SwitchBase : public MechContact
         
         CustomButton* button() { return m_button; }
 
+        bool apretado();                 // State seen by the user
+        void forzar( bool pressed );     // Act on the circuit without touching the button
+
         virtual void onbuttonclicked();
         virtual void keyEvent( QString key, bool pressed ){;}
 

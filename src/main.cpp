@@ -19,6 +19,7 @@
 #include "circuitwidget.h"
 #include "editorwindow.h"
 #include "batchtest.h"
+#include "explicartest.h"
 
 void myMessageOutput( QtMsgType type, const QMessageLogContext &context, const QString &msg )
 {
@@ -118,6 +119,13 @@ int main( int argc, char *argv[] )
             }
             arg = args.at( i );
             QTimer::singleShot( 500, [arg](){ BatchTest::doBatchTest( arg ); } );
+            break;
+        }
+        else if( arg == "-explicar" && i+2 < argc ) // Automatic test of the classroom tools
+        {
+            QString file = args.at( i+1 );
+            int steps = args.at( i+2 ).toInt();
+            QTimer::singleShot( 500, [file, steps](){ ExplicarTest::correr( file, steps ); } );
             break;
         }
         else{

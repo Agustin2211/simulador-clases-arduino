@@ -83,6 +83,10 @@ void SwitchBase::setHidden( bool hide, bool hidArea, bool hidLabel )
     m_proxy->setFlag( QGraphicsItem::ItemStacksBehindParent, hide && !hidArea );
 }
 
+bool SwitchBase::apretado() { return m_button->isChecked(); }
+
+void SwitchBase::forzar( bool pressed ) { setSwitch( pressed != m_nClose ); }
+
 void SwitchBase::onbuttonclicked()
 {
     m_closed = m_button->isChecked();

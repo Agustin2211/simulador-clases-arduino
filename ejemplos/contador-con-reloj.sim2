@@ -1,0 +1,47 @@
+<circuit version="2.1.0-" rev="261018" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="1" >
+
+<item itemtype="Clock" CircId="Clock-1" Pos="-200,48" Show_id="true" label="Reloj" idLabPos="-20,-30" Voltage="5 V" Freq="1 Hz" Always_On="true" />
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-2" Pos="-200,-48" Show_id="true" label="Contar" idLabPos="-20,-30" Voltage="5 V" Out="true" />
+
+<item itemtype="FlipFlopJK" CircId="FlipFlopJK-3" Pos="-80,0" Show_id="true" label="Bit 0" idLabPos="-20,-30" UseRS="false" />
+
+<item itemtype="FlipFlopJK" CircId="FlipFlopJK-4" Pos="40,0" Show_id="true" label="Bit 1" idLabPos="-20,-30" UseRS="false" />
+
+<item itemtype="Led" CircId="Led-5" Pos="128,-64" Show_id="true" label="Vale 1" idLabPos="-20,-30" Color="Red" Grounded="true" Resistance="100 Ω" />
+
+<item itemtype="Led" CircId="Led-6" Pos="128,-8" Show_id="true" label="Vale 2" idLabPos="-20,-30" Color="Red" Grounded="true" Resistance="100 Ω" />
+
+<item itemtype="Node" CircId="Node-7" Pos="-120,-8" />
+
+<item itemtype="Node" CircId="Node-8" Pos="-136,48" />
+
+<item itemtype="Node" CircId="Node-9" Pos="-32,-8" />
+
+<item itemtype="Node" CircId="Node-10" Pos="-8,-8" />
+
+<item itemtype="Connector" uid="Connector-111" startpinid="Fixed Voltage-2-outnod" endpinid="Node-7-0" pointList="-184,-48,-120,-48,-120,-8" />
+
+<item itemtype="Connector" uid="Connector-112" startpinid="Node-7-1" endpinid="FlipFlopJK-3-in0" pointList="-120,-8,-96,-8" />
+
+<item itemtype="Connector" uid="Connector-113" startpinid="Node-7-2" endpinid="FlipFlopJK-3-in1" pointList="-120,-8,-120,8,-96,8" />
+
+<item itemtype="Connector" uid="Connector-114" startpinid="Clock-1-outnod" endpinid="Node-8-0" pointList="-184,48,-136,48" />
+
+<item itemtype="Connector" uid="Connector-115" startpinid="Node-8-1" endpinid="FlipFlopJK-3-in4" pointList="-136,48,-136,0,-96,0" />
+
+<item itemtype="Connector" uid="Connector-116" startpinid="Node-8-2" endpinid="FlipFlopJK-4-in4" pointList="-136,48,0,48,0,0,24,0" />
+
+<item itemtype="Connector" uid="Connector-117" startpinid="FlipFlopJK-3-out0" endpinid="Node-9-0" pointList="-56,-8,-32,-8" />
+
+<item itemtype="Connector" uid="Connector-118" startpinid="Node-9-1" endpinid="Led-5-lPin" pointList="-32,-8,-32,-64,112,-64" />
+
+<item itemtype="Connector" uid="Connector-119" startpinid="Node-9-2" endpinid="Node-10-0" pointList="-32,-8,-8,-8" />
+
+<item itemtype="Connector" uid="Connector-120" startpinid="Node-10-1" endpinid="FlipFlopJK-4-in0" pointList="-8,-8,24,-8" />
+
+<item itemtype="Connector" uid="Connector-121" startpinid="Node-10-2" endpinid="FlipFlopJK-4-in1" pointList="-8,-8,-8,8,24,8" />
+
+<item itemtype="Connector" uid="Connector-122" startpinid="FlipFlopJK-4-out0" endpinid="Led-6-lPin" pointList="64,-8,112,-8" />
+
+</circuit>

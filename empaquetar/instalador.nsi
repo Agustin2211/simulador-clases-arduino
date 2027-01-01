@@ -43,6 +43,8 @@ FunctionEnd
   RMDir /r "$INSTDIR\translations"
   RMDir /r "$INSTDIR\licencias"
   Delete "$INSTDIR\ejemplos\quien-apreto-primero.sim2"
+  Delete "$INSTDIR\ejemplos\contador-con-reloj.sim2"
+  Delete "$INSTDIR\ejemplos\semisumador.sim2"
   Delete "$INSTDIR\ejemplos\arduino-parpadeo.sim2"
   Delete "$INSTDIR\ejemplos\parpadeo-lento.c"
   Delete "$INSTDIR\ejemplos\parpadeo-lento.hex"
